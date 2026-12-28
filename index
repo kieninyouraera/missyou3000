@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anh Nhớ Em 3000 Lần</title>
+    
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Tải Google Fonts hỗ trợ tiếng Việt đẹp mắt: Inter, Quicksand và Pacifico -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Pacifico&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Quicksand', 'Inter', 'sans-serif'],
+                        handwriting: ['Pacifico', 'cursive'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Nền kem hồng tối giản, ấm áp và nghệ thuật để nổi bật chữ */
+        body {
+            background: radial-gradient(circle at 50% 45%, #FFFDFB 0%, #FBF3EE 55%, #F4E6E1 100%);
+            min-height: 100vh;
+            height: 100vh;
+            overflow: hidden;
+            color: #4A3937;
+            user-select: none;
+        }
+
+        /* Không gian chứa chữ trôi nổi */
+        #stage {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Từng dòng chữ "anh nhớ em" */
+        .floating-text {
+            position: fixed;
+            left: 0;
+            top: 0;
+            white-space: nowrap;
+            will-change: transform, opacity;
+            pointer-events: none;
+            line-height: 1;
+            transition: opacity 0.2s linear;
+        }
+
+        /* Hiệu ứng kính mờ tối giản cho thanh điều khiển & hộp thoại */
+        .glass-panel {
+            background: rgba(255, 252, 249, 0.72);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(190, 120, 115, 0.18);
+            box-shadow: 0 12px 36px rgba(92, 55, 50, 0.08);
+        }
+
+        /* Hiệu ứng hiện dần mượt mà */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(16px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        .animate-fade-in-up {
+            animation: fadeInUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Không gian hiển thị chữ chạy lộn xộn -->
+    <div id="stage" aria-hidden="true"></div>
+
+    <!-- MÀN HÌNH MỞ ĐẦU TỐI GIẢN -->
+    <div id="intro-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 transition-all duration-700 ease-in-out" style="background: radial-gradient(circle at 50% 45%, #FFFDFB 0%, #FBF3EE 60%, #F4E6E1 100%);">
+        <div class="glass-panel rounded-3xl p-8 sm:p-12 max-w-md w-full text-center">
+            <p class="text-xs uppercase tracking-[0.25em] text-rose-400 font-semibold mb-4">
+                Gửi Trần Quỳnh Trang
+            </p>
+            <h1 class="font-handwriting text-3xl sm:text-4xl text-[#5C3A36] mb-4 leading-relaxed">
+                Anh nhớ em
+            </h1>
+            <p class="text-stone-600 text-sm sm:text-base mb-8 leading-relaxed">
+                3.000 lần nhớ thương, trôi nổi khắp không gian này. Chạm nhẹ để bắt đầu.
+            </p>
+            <button id="start-btn" class="w-full sm:w-auto px-9 py-3.5 rounded-full bg-[#5C3A36] hover:bg-[#462B28] text-[#FFFDFB] font-semibold text-base tracking-wide shadow-md transition-all duration-300 transform hover:scale-105 active:scale-95 cursor-pointer">
+                Bắt đầu
+            </button>
+        </div>
+    </div>
+
+    <!-- BỘ ĐẾM TINH TẾ Ở GÓC TRÊN BÊN PHẢI -->
+    <div id="counter-hud" class="fixed top-4 right-4 sm:top-6 sm:right-6 z-30 opacity-0 pointer-events-none transition-opacity duration-500">
+        <div class="glass-panel rounded-full px-4 py-2 flex items-center gap-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>
+            <span id="counter-current" class="font-bold text-[#5C3A36] text-sm sm:text-base tabular-nums">0</span>
+            <span class="text-stone-400 text-xs sm:text-sm">/</span>
+            <span class="text-stone-500 text-xs sm:text-sm tabular-nums font-medium">3000</span>
+        </div>
+    </div>
+
+    <!-- THANH ĐIỀU KHIỂN NHỎ GỌN Ở DƯỚI -->
+    <div id="controls-hud" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-30 opacity-0 pointer-events-none transition-opacity duration-500 w-max max-w-[92vw]">
+        <div class="glass-panel rounded-full px-2.5 py-2 flex items-center gap-1.5 sm:gap-2">
+            <button id="pause-btn" class="px-4 py-1.5 rounded-full bg-[#5C3A36] hover:bg-[#462B28] text-[#FFFDFB] text-xs sm:text-sm font-semibold transition-all active:scale-95 cursor-pointer">
+                Tạm dừng
+            </button>
+            <button id="speed-btn" class="px-3.5 py-1.5 rounded-full bg-white/80 hover:bg-white text-[#5C3A36] border border-stone-200/80 text-xs sm:text-sm font-semibold transition-all active:scale-95 cursor-pointer tabular-nums">
+                Tốc độ: 1x
+            </button>
+            <button id="skip-btn" class="px-3.5 py-1.5 rounded-full bg-white/60 hover:bg-white text-stone-600 border border-stone-200/70 text-xs sm:text-sm font-medium transition-all active:scale-95 cursor-pointer">
+                Kết thúc
+            </button>
+        </div>
+    </div>
+
+    <!-- THÔNG ĐIỆP KẾT THÚC Ở GIỮA MÀN HÌNH -->
+    <div id="ending-screen" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-[#F7ECE7]/60 backdrop-blur-sm">
+        <div class="glass-panel rounded-3xl p-8 sm:p-12 max-w-lg w-full text-center animate-fade-in-up">
+            <p class="text-xs uppercase tracking-[0.25em] text-rose-400 font-semibold mb-3">
+                3000 / 3000
+            </p>
+            <h2 class="font-handwriting text-3xl sm:text-4xl text-[#5C3A36] mb-5 leading-relaxed">
+                Đủ 3.000 lần rồi...
+            </h2>
+            <p class="text-stone-600 text-sm sm:text-base leading-relaxed mb-8">
+                Nhưng thật ra, từng ấy chữ vẫn chẳng thể nào nói hết được nỗi nhớ của anh dành cho em. Cảm ơn em vì đã luôn ở đây, làm dịu lại cả thế giới của anh.
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-3">
+                <button id="replay-btn" class="px-7 py-2.5 rounded-full bg-[#5C3A36] hover:bg-[#462B28] text-[#FFFDFB] text-sm font-semibold shadow-md transition-all transform hover:scale-105 active:scale-95 cursor-pointer">
+                    Xem lại từ đầu
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const TOTAL_COUNT = 3000;
+        const MAX_ACTIVE_NODES = 110; // Giới hạn số DOM cùng lúc để mượt mà trên mọi thiết bị
+
+        // Bảng màu chữ hài hòa, lãng mạn và dễ đọc trên nền kem
+        const TEXT_COLORS = [
+            '#5C3A36', // Nâu trầm ấm
+            '#7A4E48', // Nâu hồng
+            '#9E625E', // Hồng đất
+            '#B86B6B', // Hồng khô
+            '#C87B78', // Hồng pastel đậm
+            '#4A3937', // Nâu xám tối
+            '#8C5E58', // Đất nung nhẹ
+        ];
+
+        const FONTS = [
+            'Quicksand, sans-serif',
+            'Inter, sans-serif',
+            'Pacifico, cursive',
+        ];
+
+        // Lấy các phần tử giao diện
+        const stage = document.getElementById('stage');
+        const introScreen = document.getElementById('intro-screen');
+        const startBtn = document.getElementById('start-btn');
+        const counterHud = document.getElementById('counter-hud');
+        const counterCurrent = document.getElementById('counter-current');
+        const controlsHud = document.getElementById('controls-hud');
+        const pauseBtn = document.getElementById('pause-btn');
+        const speedBtn = document.getElementById('speed-btn');
+        const skipBtn = document.getElementById('skip-btn');
+        const endingScreen = document.getElementById('ending-screen');
+        const replayBtn = document.getElementById('replay-btn');
+
+        // Trạng thái chạy
+        let spawnedCount = 0;
+        let isRunning = false;
+        let isPaused = false;
+        let isFinished = false;
+        let speedMultiplier = 1;
+        const speedOptions = [1, 2, 4, 8];
+        let speedIndex = 0;
+
+        let activeItems = [];
+        let lastTime = 0;
+        let spawnAccumulator = 0;
+        let rafId = null;
+
+        // Hàm random tiện ích
+        function rand(min, max) {
+            return Math.random() * (max - min) + min;
+        }
+
+        // Khởi tạo một dòng chữ "anh nhớ em" trôi nổi lộn xộn
+        function spawnTextItem() {
+            if (spawnedCount >= TOTAL_COUNT) return;
+            spawnedCount++;
+            counterCurrent.textContent = spawnedCount;
+
+            const el = document.createElement('div');
+            el.className = 'floating-text';
+
+            // 10% dùng font chữ viết tay Pacifico để tạo điểm nhấn nghệ thuật
+            const isScript = Math.random() < 0.14;
+            const fontFamily = isScript ? 'Pacifico, cursive' : FONTS[Math.floor(Math.random() * 2)];
+            const fontSize = isScript ? rand(20, 44) : rand(14, 42);
+            const fontWeight = isScript ? '400' : (Math.random() < 0.35 ? '600' : '400');
+            const color = TEXT_COLORS[Math.floor(Math.random() * TEXT_COLORS.length)];
+            const baseOpacity = rand(0.22, 0.88);
+            const angle = rand(-18, 18); // Góc nghiêng ngẫu nhiên
+
+            // Hiển thị chữ đa dạng tinh tế
+            el.textContent = Math.random() < 0.08 ? `anh nhớ em (${spawnedCount})` : 'anh nhớ em';
+            el.style.fontFamily = fontFamily;
+            el.style.fontSize = `${fontSize}px`;
+            el.style.fontWeight = fontWeight;
+            el.style.color = color;
+            el.style.opacity = '0';
+
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+
+            // Chọn ngẫu nhiên hướng chạy lộn xộn: trái->phải, phải->trái, trên->dưới, dưới->lên, hoặc chéo
+            const mode = Math.floor(Math.random() * 6);
+            let x, y, vx, vy;
+            const speed = rand(55, 165); // px mỗi giây
+
+            switch (mode) {
+                case 0: // Trái sang phải (hơi chéo)
+                    x = -260;
+                    y = rand(20, h - 40);
+                    vx = speed;
+                    vy = rand(-30, 30);
+                    break;
+                case 1: // Phải sang trái (hơi chéo)
+                    x = w + 60;
+                    y = rand(20, h - 40);
+                    vx = -speed;
+                    vy = rand(-30, 30);
+                    break;
+                case 2: // Dưới lên trên (mưa ngược)
+                    x = rand(-40, w - 120);
+                    y = h + 60;
+                    vx = rand(-45, 45);
+                    vy = -speed * 0.85;
+                    break;
+                case 3: // Trên xuống dưới (mưa chữ)
+                    x = rand(-40, w - 120);
+                    y = -60;
+                    vx = rand(-45, 45);
+                    vy = speed * 0.85;
+                    break;
+                case 4: // Chéo từ góc trên-trái xuống dưới-phải
+                    x = rand(-220, w * 0.4);
+                    y = -60;
+                    vx = speed * 0.85;
+                    vy = speed * 0.65;
+                    break;
+                default: // Chéo từ góc dưới-phải lên trên-trái
+                    x = rand(w * 0.4, w + 100);
+                    y = h + 60;
+                    vx = -speed * 0.85;
+                    vy = -speed * 0.65;
+                    break;
+            }
+
+            const life = rand(4.5, 9.5); // Thời gian tồn tại (giây)
+            stage.appendChild(el);
+
+            const item = {
+                el,
+                x,
+                y,
+                vx,
+                vy,
+                angle,
+                baseOpacity,
+                age: 0,
+                life,
+            };
+
+            el.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${angle}deg)`;
+            activeItems.push(item);
+
+            // Nếu vượt quá số node cho phép, xóa node cũ nhất để không lag
+            while (activeItems.length > MAX_ACTIVE_NODES) {
+                const oldest = activeItems.shift();
+                oldest.el.remove();
+            }
+        }
+
+        // Vòng lặp hoạt ảnh chính
+        function tick(timestamp) {
+            if (!isRunning) return;
+
+            if (!lastTime) lastTime = timestamp;
+            const rawDt = Math.min(0.05, (timestamp - lastTime) / 1000);
+            lastTime = timestamp;
+
+            if (!isPaused) {
+                const dt = rawDt * speedMultiplier;
+
+                // Tốc độ sinh chữ mới (tối đa khoảng 18-24 dòng/giây ở 1x để tạo cảm giác ùa ra lộn xộn mà vẫn nhìn rõ)
+                if (spawnedCount < TOTAL_COUNT) {
+                    const spawnRate = 18; // số dòng/giây ở tốc độ 1x
+                    spawnAccumulator += dt * spawnRate;
+
+                    while (spawnAccumulator >= 1 && spawnedCount < TOTAL_COUNT) {
+                        spawnTextItem();
+                        spawnAccumulator -= 1;
+                    }
+                }
+
+                // Cập nhật vị trí và độ mờ cho từng dòng chữ
+                const w = window.innerWidth;
+                const h = window.innerHeight;
+                const pad = 320;
+
+                for (let i = activeItems.length - 1; i >= 0; i--) {
+                    const item = activeItems[i];
+                    item.age += dt;
+                    item.x += item.vx * dt;
+                    item.y += item.vy * dt;
+
+                    // Làm mờ dần lúc mới xuất hiện và lúc sắp biến mất
+                    const progress = item.age / item.life;
+                    let opacityFactor = 1;
+                    if (progress < 0.12) {
+                        opacityFactor = progress / 0.12;
+                    } else if (progress > 0.8) {
+                        opacityFactor = Math.max(0, (1 - progress) / 0.2);
+                    }
+
+                    item.el.style.transform = `translate3d(${item.x.toFixed(1)}px, ${item.y.toFixed(1)}px, 0) rotate(${item.angle}deg)`;
+                    item.el.style.opacity = (item.baseOpacity * opacityFactor).toFixed(3);
+
+                    const outOfBounds = item.x < -pad || item.x > w + pad || item.y < -pad || item.y > h + pad;
+                    if (item.age >= item.life || outOfBounds) {
+                        item.el.remove();
+                        activeItems.splice(i, 1);
+                    }
+                }
+
+                // Khi đã sinh đủ 3000 lần và chữ cuối đã vơi dần thì hiện thông điệp kết thúc
+                if (spawnedCount >= TOTAL_COUNT && !isFinished && activeItems.length <= 12) {
+                    showEnding();
+                }
+            }
+
+            rafId = requestAnimationFrame(tick);
+        }
+
+        // Bắt đầu chạy
+        function startExperience() {
+            isRunning = true;
+            isPaused = false;
+            isFinished = false;
+            lastTime = 0;
+
+            introScreen.style.opacity = '0';
+            introScreen.style.pointerEvents = 'none';
+            setTimeout(() => {
+                introScreen.style.display = 'none';
+            }, 700);
+
+            counterHud.classList.remove('opacity-0', 'pointer-events-none');
+            controlsHud.classList.remove('opacity-0', 'pointer-events-none');
+
+            // Bắt đầu với vài dòng chữ xuất hiện ngay lập tức
+            for (let i = 0; i < 6; i++) {
+                spawnTextItem();
+            }
+
+            rafId = requestAnimationFrame(tick);
+        }
+
+        // Hiện màn hình kết thúc
+        function showEnding() {
+            isFinished = true;
+            spawnedCount = TOTAL_COUNT;
+            counterCurrent.textContent = TOTAL_COUNT;
+            controlsHud.classList.add('opacity-0', 'pointer-events-none');
+            endingScreen.classList.remove('hidden');
+            endingScreen.classList.add('flex');
+        }
+
+        // Xem lại từ đầu
+        function resetExperience() {
+            if (rafId) cancelAnimationFrame(rafId);
+            activeItems.forEach(item => item.el.remove());
+            activeItems = [];
+            stage.innerHTML = '';
+
+            spawnedCount = 0;
+            spawnAccumulator = 0;
+            isPaused = false;
+            isFinished = false;
+            lastTime = 0;
+            counterCurrent.textContent = '0';
+            pauseBtn.textContent = 'Tạm dừng';
+
+            endingScreen.classList.add('hidden');
+            endingScreen.classList.remove('flex');
+            controlsHud.classList.remove('opacity-0', 'pointer-events-none');
+
+            isRunning = true;
+            for (let i = 0; i < 6; i++) {
+                spawnTextItem();
+            }
+            rafId = requestAnimationFrame(tick);
+        }
+
+        // Gắn sự kiện nút bấm
+        startBtn.addEventListener('click', startExperience);
+
+        pauseBtn.addEventListener('click', () => {
+            isPaused = !isPaused;
+            pauseBtn.textContent = isPaused ? 'Tiếp tục' : 'Tạm dừng';
+            if (!isPaused) lastTime = performance.now();
+        });
+
+        speedBtn.addEventListener('click', () => {
+            speedIndex = (speedIndex + 1) % speedOptions.length;
+            speedMultiplier = speedOptions[speedIndex];
+            speedBtn.textContent = `Tốc độ: ${speedMultiplier}x`;
+        });
+
+        skipBtn.addEventListener('click', () => {
+            showEnding();
+        });
+
+        replayBtn.addEventListener('click', resetExperience);
+    </script>
+</body>
+</html>
