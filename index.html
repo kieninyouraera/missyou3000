@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Anh Nhớ Em 3000 Lần</title>
+    <title>I miss you so much <3</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -65,7 +65,7 @@
             animation: fadeInUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
-        /* Mini-game 1: Mảnh Ghép Ký Ức */
+        /* Mini-game 1: Mảnh Ghép Kỳ Diệu */
         .memory-card {
             position: relative;
             aspect-ratio: 1 / 1;
@@ -130,6 +130,42 @@
             user-select: none;
             cursor: ew-resize;
         }
+        /* Mini-game 3: Đuổi Bắt Mèo Hài Threads */
+        .cat-hole {
+            position: relative;
+            aspect-ratio: 1 / 1;
+            border-radius: 18px;
+            background: linear-gradient(180deg, rgba(255, 250, 247, 0.95), rgba(243, 223, 217, 0.9));
+            border: 1.5px solid rgba(200, 123, 120, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.15s ease, box-shadow 0.2s ease;
+        }
+        .cat-hole:active {
+            transform: scale(0.94);
+        }
+        .cat-sticker {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transform: translateY(115%) scale(0.6);
+            opacity: 0;
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+            pointer-events: none;
+        }
+        .cat-hole.active .cat-sticker {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+        .cat-hole.active {
+            box-shadow: 0 6px 18px rgba(212, 116, 122, 0.25);
+            border-color: rgba(212, 116, 122, 0.65);
+        }
         #catcher-basket {
             position: absolute;
             bottom: 10px;
@@ -182,7 +218,7 @@
     <!-- NÚT BẬT/TẮT NHẠC GÓC TRÊN TRÁI -->
     <button id="music-toggle-btn" class="fixed top-4 left-4 z-30 hidden items-center gap-2 px-3.5 py-2 rounded-full glass-panel text-xs sm:text-sm font-semibold text-[#5C3A36] hover:bg-white/90 transition-all active:scale-95 cursor-pointer" aria-label="Bật hoặc tắt nhạc nền">
         <span id="music-icon">🎵</span>
-        <span id="music-label">Canon in D: Bật</span>
+        <span id="music-label">Âm nhạc: Bật</span>
     </button>
 
     <!-- BỘ ĐẾM NHỎ GỌN GÓC TRÊN PHẢI -->
@@ -206,13 +242,13 @@
     <!-- MÀN HÌNH MỞ ĐẦU TỐI GIẢN -->
     <div id="intro-overlay" class="fixed inset-0 z-30 flex items-center justify-center p-4">
         <div class="glass-panel rounded-3xl p-7 sm:p-10 max-w-md w-full text-center animate-fade-in-up">
-            <p class="text-[11px] uppercase tracking-[0.25em] text-rose-400 font-semibold mb-2">Gửi người anh thương</p>
+            <p class="text-[11px] uppercase tracking-[0.25em] text-rose-400 font-semibold mb-2">Gửi Trần Quỳnh Trang</p>
             <h1 class="font-handwriting text-5xl sm:text-6xl text-[#5C3A36] mb-4 leading-tight">
                 Anh nhớ em
             </h1>
             <p class="text-stone-600 text-sm sm:text-base mb-8 leading-relaxed">
-                3.000 lần nhớ thương kèm giai điệu <strong>Canon in D (Piano)</strong> ấm áp.<br>
-                Chạm nhẹ lên màn hình để chữ tản ra, hoặc bấm nút <strong>Chơi game</strong> để chọn 1 trong 2 trò chơi nhỏ đầy bất ngờ!
+                Ngàn lời nhớ thương!
+                Chạm nhẹ lên màn hình để chữ tản ra, hoặc bấm nút <strong>Chơi game</strong> để chọn 1 trong các trò chơi nhỏ đầy bất ngờ!
             </p>
             <button id="start-btn" class="px-8 py-3.5 rounded-full bg-[#5C3A36] hover:bg-[#462B28] text-[#FFFDFB] font-semibold text-sm sm:text-base shadow-lg shadow-[#5C3A36]/20 transition-all active:scale-95 cursor-pointer">
                 Mở lời nhắn & Phát nhạc
@@ -236,13 +272,13 @@
             <!-- MÀN HÌNH 1: MENU CHỌN 1 TRONG 2 TRÒ CHƠI -->
             <div id="game-menu-view" class="space-y-3 py-2">
                 <p class="text-xs sm:text-sm text-stone-600 mb-3">
-                    Chọn một trò chơi em thích nhé. Hoàn thành trò nào cũng sẽ có một <strong>bó hoa hồng</strong> cùng lời nhắn gửi riêng cho em!
+                    Chọn một trò chơi em thích nhé. Hoàn thành trò nào cũng sẽ có một <strong>bất ngờ</strong> cho em!
                 </p>
                 <button id="pick-memory-btn" class="w-full text-left rounded-2xl p-4 bg-white/80 hover:bg-white border border-rose-200/70 transition-all active:scale-[0.98] cursor-pointer flex items-center gap-3.5 shadow-sm">
                     <span class="text-3xl shrink-0">🧩</span>
                     <div>
-                        <p class="font-bold text-[#5C3A36] text-sm sm:text-base">Mảnh Ghép Ký Ức</p>
-                        <p class="text-xs text-stone-500">Lật 12 thẻ tìm 6 cặp kỷ niệm · Mỗi cặp +200 lần nhớ</p>
+                        <p class="font-bold text-[#5C3A36] text-sm sm:text-base">Mảnh Ghép Kỳ Diệu</p>
+                        <p class="text-xs text-stone-500">Lật 8 thẻ tìm 4 cặp giống nhau · Mỗi cặp +250</p>
                     </div>
                 </button>
                 <button id="pick-catcher-btn" class="w-full text-left rounded-2xl p-4 bg-white/80 hover:bg-white border border-rose-200/70 transition-all active:scale-[0.98] cursor-pointer flex items-center gap-3.5 shadow-sm">
@@ -252,22 +288,29 @@
                         <p class="text-xs text-stone-500">Di chuyển rỏ hứng đủ 10 trái tim · Né mây xám buồn</p>
                     </div>
                 </button>
+                <button id="pick-cat-btn" class="w-full text-left rounded-2xl p-4 bg-white/80 hover:bg-white border border-rose-200/70 transition-all active:scale-[0.98] cursor-pointer flex items-center gap-3.5 shadow-sm">
+                    <span class="text-3xl shrink-0">😼</span>
+                    <div>
+                        <p class="font-bold text-[#5C3A36] text-sm sm:text-base">Đuổi Bắt Mèo Hài Threads</p>
+                        <p class="text-xs text-stone-500">Bắt trúng 8 icon mèo · Mỗi lần +100 lần nhớ</p>
+                    </div>
+                </button>
             </div>
 
-            <!-- MÀN HÌNH 2: GAME MẢNH GHÉP KÝ ỨC -->
+            <!-- MÀN HÌNH 2: GAME MẢNH GHÉP Kỳ Diệu -->
             <div id="memory-game-view" class="hidden">
                 <div class="flex items-center justify-between text-xs sm:text-sm text-stone-600 mb-3">
-                    <span>Đã ghép: <strong id="game-pairs" class="text-[#5C3A36]">0</strong> / 6 cặp</span>
-                    <span>Mỗi cặp <strong class="text-[#B4535C]">+200</strong> lần nhớ</span>
+                    <span>Đã ghép: <strong id="game-pairs" class="text-[#5C3A36]">0</strong> / 4 cặp</span>
+                    <span>Mỗi cặp <strong class="text-[#B4535C]">+250</strong> lần nhớ</span>
                 </div>
 
-                <!-- Lưới thẻ 4x3 -->
+                <!-- Lưới thẻ 4x2 -->
                 <div id="memory-grid" class="grid grid-cols-4 gap-2 sm:gap-2.5 mb-4"></div>
 
                 <!-- Thông báo lời nhắn khi ghép đúng -->
                 <div class="min-h-[42px] flex items-center justify-center rounded-2xl bg-white/60 border border-rose-200/50 px-3 py-2 text-center mb-4">
                     <p id="game-message" class="text-xs sm:text-sm text-[#5C3A36] font-medium">
-                        Chạm 2 thẻ giống nhau để mở khóa ký ức của tụi mình nhé!
+                        Chạm 2 thẻ giống nhau để mở khóa nhé!
                     </p>
                 </div>
 
@@ -303,6 +346,31 @@
                         Đổi trò chơi
                     </button>
                     <button id="restart-catcher-btn" class="px-4 py-2 rounded-full bg-[#5C3A36] hover:bg-[#462B28] text-[#FFFDFB] text-xs sm:text-sm font-semibold transition-all active:scale-95 cursor-pointer">
+                        Chơi lại
+                    </button>
+                </div>
+            </div>
+
+            <!-- MÀN HÌNH 4: GAME ĐUỔI BẮT MÈO HÀI THREADS -->
+            <div id="cat-game-view" class="hidden">
+                <div class="flex items-center justify-between text-xs sm:text-sm text-stone-600 mb-3">
+                    <span>Đã bắt: <strong id="cat-score" class="text-[#B4535C]">0</strong> / 8 mèo</span>
+                    <span>Mỗi bé <strong class="text-[#B4535C]">+100</strong> lần nhớ</span>
+                </div>
+
+                <div id="cat-grid" class="grid grid-cols-3 gap-2.5 sm:gap-3 mb-4"></div>
+
+                <div class="min-h-[42px] flex items-center justify-center rounded-2xl bg-white/60 border border-rose-200/50 px-3 py-2 text-center mb-4">
+                    <p id="cat-message" class="text-xs sm:text-sm text-[#5C3A36] font-medium">
+                        Thấy bé mèo nào trồi lên là bấm nhanh tay nhé!
+                    </p>
+                </div>
+
+                <div class="flex items-center justify-center gap-2">
+                    <button id="back-to-menu-from-cat" class="px-4 py-2 rounded-full bg-white/80 hover:bg-white text-[#5C3A36] border border-stone-200/80 text-xs sm:text-sm font-semibold transition-all active:scale-95 cursor-pointer">
+                        Đổi trò chơi
+                    </button>
+                    <button id="restart-cat-btn" class="px-4 py-2 rounded-full bg-[#5C3A36] hover:bg-[#462B28] text-[#FFFDFB] text-xs sm:text-sm font-semibold transition-all active:scale-95 cursor-pointer">
                         Chơi lại
                     </button>
                 </div>
@@ -371,7 +439,7 @@
             </div>
 
             <p class="text-sm text-stone-600 leading-relaxed mb-6">
-                Cảm ơn em đã chơi cùng anh nhé! Dù ở xa hay gần, mỗi ngày trôi qua anh đều nhớ và thương em rất nhiều. Mong nụ cười của em luôn rạng rỡ như những bông hoa này.
+                Cảm ơn em đã chơi cùng anh nhé! Dù ở xa hay gần, mỗi ngày trôi qua anh đều nhớ mong em rất nhiều. Hy vọng nụ cười của em luôn rạng rỡ như những bông hoa này.
             </p>
             <button id="close-bouquet-btn" class="px-7 py-2.5 rounded-full bg-[#5C3A36] hover:bg-[#462B28] text-[#FFFDFB] text-sm font-semibold shadow-md transition-all active:scale-95 cursor-pointer">
                 Nhận hoa & Yêu thương
@@ -428,10 +496,13 @@
         const gameMenuView = document.getElementById('game-menu-view');
         const memoryGameView = document.getElementById('memory-game-view');
         const catcherGameView = document.getElementById('catcher-game-view');
+        const catGameView = document.getElementById('cat-game-view');
         const pickMemoryBtn = document.getElementById('pick-memory-btn');
         const pickCatcherBtn = document.getElementById('pick-catcher-btn');
+        const pickCatBtn = document.getElementById('pick-cat-btn');
         const backToMenuFromMemory = document.getElementById('back-to-menu-from-memory');
         const backToMenuFromCatcher = document.getElementById('back-to-menu-from-catcher');
+        const backToMenuFromCat = document.getElementById('back-to-menu-from-cat');
         const memoryGrid = document.getElementById('memory-grid');
         const gamePairsEl = document.getElementById('game-pairs');
         const gameMessageEl = document.getElementById('game-message');
@@ -441,6 +512,10 @@
         const catcherLivesEl = document.getElementById('catcher-lives');
         const catcherMessageEl = document.getElementById('catcher-message');
         const restartCatcherBtn = document.getElementById('restart-catcher-btn');
+        const catGrid = document.getElementById('cat-grid');
+        const catScoreEl = document.getElementById('cat-score');
+        const catMessageEl = document.getElementById('cat-message');
+        const restartCatBtn = document.getElementById('restart-cat-btn');
         const bouquetModal = document.getElementById('bouquet-modal');
         const closeBouquetBtn = document.getElementById('close-bouquet-btn');
         const bgMusic = document.getElementById('bg-music');
@@ -789,6 +864,7 @@
            ========================================================= */
         function openGameModal() {
             stopCatcherGame();
+            stopCatGame();
             showGameMenu();
             gameModal.classList.remove('hidden');
             gameModal.classList.add('flex');
@@ -796,16 +872,19 @@
 
         function closeGameModal() {
             stopCatcherGame();
+            stopCatGame();
             gameModal.classList.add('hidden');
             gameModal.classList.remove('flex');
         }
 
         function showGameMenu() {
             stopCatcherGame();
+            stopCatGame();
             gameModalTitle.textContent = 'Chọn Trò Chơi';
             gameMenuView.classList.remove('hidden');
             memoryGameView.classList.add('hidden');
             catcherGameView.classList.add('hidden');
+            catGameView.classList.add('hidden');
         }
 
         function openBouquetModal() {
@@ -819,15 +898,13 @@
         }
 
         /* =========================================================
-           MINI-GAME 1: MẢNH GHÉP KÝ ỨC (4x3)
+           MINI-GAME 1: MẢNH GHÉP Kỳ Diệu (4 CẶP = 8 THẺ)
            ========================================================= */
         const MEMORY_PAIRS = [
-            { icon: '☕', msg: 'Ly cà phê buổi sáng càng ngon hơn khi nghĩ tới em!' },
-            { icon: '🌙', msg: 'Chúc em mỗi tối ngủ thật ngon và mơ thấy anh.' },
-            { icon: '🎧', msg: 'Giai điệu Canon in D này anh dành riêng cho em.' },
-            { icon: '🌸', msg: 'Nụ cười của em luôn dịu dàng như nắng sớm.' },
-            { icon: '💌', msg: 'Anh có cả ngàn lời thương muốn gửi đến em.' },
-            { icon: '✨', msg: 'Cảm ơn em đã bước vào cuộc đời anh thật đẹp.' }
+            { icon: '🍬', label: 'Kẹo', msg: 'Kẹo ngọt tốt cho tâm trạng!' },
+            { icon: '😴', label: 'Ngủ', msg: 'Lại ngủ để mơ gặp em thui:<<' },
+            { icon: '🧋', label: 'Trà sữa', msg: 'Thèm trà sữa chưa ạ?' },
+            { icon: '🌸', label: 'Hoa', msg: 'Em lúc nào cũng xinh xắn như bông hoa nhỏ.' }
         ];
         let flippedCards = [];
         let matchedPairs = 0;
@@ -839,7 +916,7 @@
             matchedPairs = 0;
             lockBoard = false;
             gamePairsEl.textContent = '0';
-            gameMessageEl.textContent = 'Chạm 2 thẻ giống nhau để mở khóa ký ức của tụi mình nhé!';
+            gameMessageEl.textContent = 'Chạm 2 thẻ giống nhau nhé!';
 
             const deck = [...MEMORY_PAIRS, ...MEMORY_PAIRS]
                 .map((item) => ({ ...item, sort: Math.random() }))
@@ -876,7 +953,7 @@
                     gamePairsEl.textContent = String(matchedPairs);
                     gameMessageEl.textContent = first.dataset.msg;
 
-                    const bonus = Math.min(200, TOTAL_COUNT - spawnedCount);
+                    const bonus = Math.min(250, TOTAL_COUNT - spawnedCount);
                     spawnedCount = Math.min(TOTAL_COUNT, spawnedCount + bonus);
                     updateCounterUI();
                     CanonPlayer.playChime();
@@ -904,10 +981,12 @@
 
         function openMemoryGame() {
             stopCatcherGame();
-            gameModalTitle.textContent = 'Mảnh Ghép Ký Ức';
+            stopCatGame();
+            gameModalTitle.textContent = 'Mảnh Ghép Kỳ Diệu';
             gameMenuView.classList.add('hidden');
             memoryGameView.classList.remove('hidden');
             catcherGameView.classList.add('hidden');
+            catGameView.classList.add('hidden');
             if (!memoryGrid.children.length) {
                 buildMemoryGame();
             }
@@ -1052,10 +1131,12 @@
 
         function openCatcherGame() {
             stopCatcherGame();
+            stopCatGame();
             gameModalTitle.textContent = 'Hứng Tim Nhớ Thương';
             gameMenuView.classList.add('hidden');
             memoryGameView.classList.add('hidden');
             catcherGameView.classList.remove('hidden');
+            catGameView.classList.add('hidden');
 
             catcherScore = 0;
             catcherLives = 3;
@@ -1074,6 +1155,114 @@
         }
 
         /* =========================================================
+           MINI-GAME 3: ĐUỔI BẮT MÈO HÀI THREADS
+           ========================================================= */
+        const THREADS_CATS = [
+            { emoji: '😼', tag: 'side eye', msg: 'Mèo lườm: "Lại nhớ em nữa hả?"' },
+            { emoji: '😹', tag: 'cười xỉu', msg: 'Mèo cười: "Em dễ thương quá mức cho phép!"' },
+            { emoji: '🙀', tag: 'ối dồi ôi', msg: 'Mèo sốc: "Sao mà nhớ em riết luôn vậy!"' },
+            { emoji: '😾', tag: 'dỗi rồi', msg: 'Mèo dỗi: "Mau dỗ em bằng đi!"' },
+            { emoji: '😽', tag: 'chụt nè', msg: 'Mèo hôn gió: "Gửi em một cái ôm siêu to."' },
+            { emoji: '😻', tag: 'mê chữ ê', msg: 'Mèo mê: "Vạn sự trên đời thua nụ cười em!"' }
+        ];
+        let catRunning = false;
+        let catScore = 0;
+        let catTimer = null;
+        let activeHoleIdx = -1;
+        const CAT_TARGET = 8;
+
+        function buildCatGrid() {
+            catGrid.innerHTML = '';
+            for (let i = 0; i < 9; i++) {
+                const hole = document.createElement('button');
+                hole.type = 'button';
+                hole.className = 'cat-hole';
+                hole.innerHTML = `
+                    <div class="cat-sticker">
+                        <span class="text-3xl sm:text-4xl leading-none">😼</span>
+                        <span class="text-[10px] font-bold text-[#9E5458] mt-1">side eye</span>
+                    </div>
+                `;
+                hole.addEventListener('click', () => onTapCatHole(i, hole));
+                catGrid.appendChild(hole);
+            }
+        }
+
+        function stopCatGame() {
+            catRunning = false;
+            if (catTimer) {
+                clearInterval(catTimer);
+                catTimer = null;
+            }
+            activeHoleIdx = -1;
+            Array.from(catGrid.children).forEach((el) => el.classList.remove('active'));
+        }
+
+        function popRandomCat() {
+            if (!catRunning) return;
+            const holes = Array.from(catGrid.children);
+            if (!holes.length) return;
+            holes.forEach((h) => h.classList.remove('active'));
+
+            let nextIdx = Math.floor(Math.random() * holes.length);
+            if (nextIdx === activeHoleIdx) nextIdx = (nextIdx + 1) % holes.length;
+            activeHoleIdx = nextIdx;
+
+            const cat = THREADS_CATS[Math.floor(Math.random() * THREADS_CATS.length)];
+            const hole = holes[nextIdx];
+            hole.dataset.msg = cat.msg;
+            const sticker = hole.querySelector('.cat-sticker');
+            sticker.innerHTML = `
+                <span class="text-3xl sm:text-4xl leading-none">${cat.emoji}</span>
+                <span class="text-[10px] font-bold text-[#9E5458] mt-1">${cat.tag}</span>
+            `;
+            hole.classList.add('active');
+        }
+
+        function onTapCatHole(idx, hole) {
+            if (!catRunning || idx !== activeHoleIdx || !hole.classList.contains('active')) return;
+            hole.classList.remove('active');
+            activeHoleIdx = -1;
+
+            catScore++;
+            catScoreEl.textContent = String(catScore);
+            catMessageEl.textContent = hole.dataset.msg || 'Bắt trúng mèo rồi!';
+            const bonus = Math.min(100, TOTAL_COUNT - spawnedCount);
+            spawnedCount = Math.min(TOTAL_COUNT, spawnedCount + bonus);
+            updateCounterUI();
+            CanonPlayer.playChime();
+
+            if (catScore >= CAT_TARGET) {
+                stopCatGame();
+                CanonPlayer.playVictoryChord();
+                catMessageEl.textContent = 'Đỉnh quá! Đã thu phục đủ 8 icon mèo!';
+                setTimeout(() => {
+                    closeGameModal();
+                    openBouquetModal();
+                }, 700);
+            }
+        }
+
+        function openCatGame() {
+            stopCatcherGame();
+            stopCatGame();
+            gameModalTitle.textContent = 'Đuổi Bắt Mèo';
+            gameMenuView.classList.add('hidden');
+            memoryGameView.classList.add('hidden');
+            catcherGameView.classList.add('hidden');
+            catGameView.classList.remove('hidden');
+
+            if (!catGrid.children.length) buildCatGrid();
+            catScore = 0;
+            catScoreEl.textContent = '0';
+            catMessageEl.textContent = 'Thấy icon mèo nào trồi lên là bấm nhanh tay nhé!';
+
+            catRunning = true;
+            popRandomCat();
+            catTimer = setInterval(popRandomCat, 950);
+        }
+
+        /* =========================================================
            GẮN SỰ KIỆN NÚT BẤM
            ========================================================= */
         startBtn.addEventListener('click', startExperience);
@@ -1083,10 +1272,13 @@
         backToTextBtn.addEventListener('click', closeGameModal);
         pickMemoryBtn.addEventListener('click', openMemoryGame);
         pickCatcherBtn.addEventListener('click', openCatcherGame);
+        pickCatBtn.addEventListener('click', openCatGame);
         backToMenuFromMemory.addEventListener('click', showGameMenu);
         backToMenuFromCatcher.addEventListener('click', showGameMenu);
+        backToMenuFromCat.addEventListener('click', showGameMenu);
         restartGameBtn.addEventListener('click', buildMemoryGame);
         restartCatcherBtn.addEventListener('click', openCatcherGame);
+        restartCatBtn.addEventListener('click', openCatGame);
         closeBouquetBtn.addEventListener('click', closeBouquetModal);
 
         speedBtn.addEventListener('click', () => {
@@ -1102,7 +1294,7 @@
         musicToggleBtn.addEventListener('click', () => {
             const isOn = CanonPlayer.toggleMute();
             musicIcon.textContent = isOn ? '🎵' : '🔇';
-            musicLabel.textContent = isOn ? 'Canon in D: Bật' : 'Canon in D: Tắt';
+            musicLabel.textContent = isOn ? 'Âm nhạc: Bật' : 'Âm nhạc: Tắt';
         });
     </script>
 </body>
