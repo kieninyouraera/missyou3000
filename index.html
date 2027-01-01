@@ -1,11 +1,123 @@
-<!-- ... existing code ... -->
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anh Nhớ Em 3000 Lần</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Quicksand', sans-serif;
+            background: radial-gradient(circle at 20% 20%, #FFF7F2 0%, #FBEAE5 45%, #F3D9D4 100%);
+            color: #4B2E2B;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .font-handwriting {
+            font-family: 'Dancing Script', cursive;
+        }
+        #stage {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            z-index: 1;
+            pointer-events: auto;
+        }
+        .floating-phrase {
+            position: absolute;
+            white-space: nowrap;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+            pointer-events: none;
+            user-select: none;
+            will-change: transform, opacity;
+            backface-visibility: hidden;
+            transition: transform 0.35s ease-out;
+        }
+        .glass-panel {
+            background: rgba(255, 251, 248, 0.78);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(210, 145, 140, 0.32);
+            box-shadow: 0 20px 50px rgba(92, 55, 50, 0.14);
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(16px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        .animate-fade-in-up {
+            animation: fadeInUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        /* Mini-game 1: Mảnh Ghép Ký Ức */
+        .memory-card {
+            position: relative;
+            aspect-ratio: 1 / 1;
+            perspective: 700px;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            padding: 0;
+        }
+        .memory-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .memory-card.flipped .memory-card-inner,
+        .memory-card.matched .memory-card-inner {
+            transform: rotateY(180deg);
+        }
+        .memory-card-face {
+            position: absolute;
+            inset: 0;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border: 1.5px solid rgba(212, 130, 128, 0.35);
+            user-select: none;
+        }
+        .memory-card-front {
+            background: linear-gradient(145deg, #F8DDD8, #F1C9C4);
+            color: #9E5458;
+            font-size: 1.2rem;
+            font-weight: 700;
+            box-shadow: 0 4px 10px rgba(92, 55, 50, 0.08);
+        }
+        .memory-card-back {
+            background: #FFFDFB;
+            transform: rotateY(180deg);
+            font-size: 1.65rem;
+            box-shadow: 0 4px 12px rgba(92, 55, 50, 0.08);
+        }
         .memory-card.matched .memory-card-back {
             background: linear-gradient(145deg, #FFF7F2, #FDE8E4);
             border-color: rgba(212, 116, 122, 0.75);
             box-shadow: 0 0 18px rgba(244, 148, 154, 0.32);
         }
 
-        /* Vùng chơi mini-game Hứng Tim Nhớ Thương */
+        /* Mini-game 2: Hứng Tim Nhớ Thương */
         #catcher-arena {
             position: relative;
             width: 100%;
@@ -17,26 +129,6 @@
             touch-action: none;
             user-select: none;
             cursor: ew-resize;
-        }
-        #catcher-basket {
-            position: absolute;
-            bottom: 10px;
-            left: 50%;
-            transform: translateX(-50%);
-            font-size: 2.2rem;
-            line-height: 1;
-            pointer-events: none;
-            filter: drop-shadow(0 4px 6px rgba(92, 55, 50, 0.18));
-        }
-        .falling-catch-item {
-            position: absolute;
-            top: 0;
-            font-size: 1.65rem;
-            line-height: 1;
-            pointer-events: none;
-            transform: translate3d(-50%, -28px, 0);
-            will-change: transform;
-            backface-visibility: hidden;
         }
         #catcher-basket {
             position: absolute;
@@ -61,7 +153,24 @@
         }
 
         /* Thanh tiến độ mảnh ở đáy màn hình */
-<!-- ... existing code ... -->
+        #progress-bar-track {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 5px;
+            background: rgba(92, 55, 50, 0.08);
+            z-index: 25;
+        }
+        #progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #E8999A, #C96B70, #5C3A36);
+            transition: width 0.25s ease-out;
+        }
+    </style>
+</head>
+<body>
     <!-- Không gian hiển thị chữ chạy lộn xộn -->
     <div id="stage" aria-hidden="true"></div>
 
@@ -70,13 +179,47 @@
         <source src="canon-in-d.mp3" type="audio/mpeg">
     </audio>
 
+    <!-- NÚT BẬT/TẮT NHẠC GÓC TRÊN TRÁI -->
+    <button id="music-toggle-btn" class="fixed top-4 left-4 z-30 hidden items-center gap-2 px-3.5 py-2 rounded-full glass-panel text-xs sm:text-sm font-semibold text-[#5C3A36] hover:bg-white/90 transition-all active:scale-95 cursor-pointer" aria-label="Bật hoặc tắt nhạc nền">
+        <span id="music-icon">🎵</span>
+        <span id="music-label">Canon in D: Bật</span>
+    </button>
+
+    <!-- BỘ ĐẾM NHỎ GỌN GÓC TRÊN PHẢI -->
+    <div id="counter-hud" class="fixed top-4 right-4 z-30 hidden px-4 py-2 rounded-full glass-panel text-xs sm:text-sm font-semibold text-[#5C3A36] tabular-nums">
+        <span id="current-count">0</span> <span class="text-stone-400 font-normal">/ 3000</span>
+    </div>
+
+    <!-- THANH ĐIỀU KHIỂN DƯỚI -->
+    <div id="bottom-controls" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-30 hidden items-center gap-2.5 px-3 py-2 rounded-full glass-panel">
+        <button id="speed-btn" class="px-3.5 py-1.5 rounded-full bg-white/80 hover:bg-white text-[#5C3A36] border border-stone-200/80 text-xs sm:text-sm font-semibold transition-all active:scale-95 cursor-pointer">
+            Tốc độ: 1x
+        </button>
+        <button id="open-game-btn" class="px-4 py-1.5 rounded-full bg-[#B4535C] hover:bg-[#9B4149] text-white text-xs sm:text-sm font-semibold shadow-sm transition-all active:scale-95 cursor-pointer">
+            Chơi game
+        </button>
+        <button id="pause-btn" class="px-3.5 py-1.5 rounded-full bg-[#5C3A36] hover:bg-[#462B28] text-[#FFFDFB] text-xs sm:text-sm font-semibold transition-all active:scale-95 cursor-pointer">
+            Tạm dừng
+        </button>
+    </div>
+
     <!-- MÀN HÌNH MỞ ĐẦU TỐI GIẢN -->
-<!-- ... existing code ... -->
+    <div id="intro-overlay" class="fixed inset-0 z-30 flex items-center justify-center p-4">
+        <div class="glass-panel rounded-3xl p-7 sm:p-10 max-w-md w-full text-center animate-fade-in-up">
+            <p class="text-[11px] uppercase tracking-[0.25em] text-rose-400 font-semibold mb-2">Gửi người anh thương</p>
+            <h1 class="font-handwriting text-5xl sm:text-6xl text-[#5C3A36] mb-4 leading-tight">
+                Anh nhớ em
+            </h1>
             <p class="text-stone-600 text-sm sm:text-base mb-8 leading-relaxed">
                 3.000 lần nhớ thương kèm giai điệu <strong>Canon in D (Piano)</strong> ấm áp.<br>
                 Chạm nhẹ lên màn hình để chữ tản ra, hoặc bấm nút <strong>Chơi game</strong> để chọn 1 trong 2 trò chơi nhỏ đầy bất ngờ!
             </p>
-<!-- ... existing code ... -->
+            <button id="start-btn" class="px-8 py-3.5 rounded-full bg-[#5C3A36] hover:bg-[#462B28] text-[#FFFDFB] font-semibold text-sm sm:text-base shadow-lg shadow-[#5C3A36]/20 transition-all active:scale-95 cursor-pointer">
+                Mở lời nhắn & Phát nhạc
+            </button>
+        </div>
+    </div>
+
     <!-- POPUP MINI-GAME: CHỌN 1 TRONG 2 TRÒ CHƠI -->
     <div id="game-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-3 sm:p-4 bg-[#3F2926]/28 backdrop-blur-sm">
         <div class="glass-panel rounded-3xl p-5 sm:p-7 max-w-md w-full animate-fade-in-up">
@@ -172,8 +315,110 @@
             </div>
         </div>
     </div>
-<!-- ... existing code ... -->
-        // Phần tử Mini-game (Menu chọn 2 trò chơi)
+
+    <!-- MODAL TẶNG BÓ HOA HỒNG KHI HOÀN THÀNH MINI-GAME -->
+    <div id="bouquet-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#3F2926]/35 backdrop-blur-sm">
+        <div class="glass-panel rounded-3xl p-6 sm:p-8 max-w-sm w-full text-center animate-fade-in-up">
+            <p class="text-[11px] uppercase tracking-[0.22em] text-rose-400 font-semibold mb-1">Dành riêng cho em</p>
+            <h2 class="font-handwriting text-3xl sm:text-4xl text-[#5C3A36] mb-3">Tặng em một bó hoa</h2>
+
+            <!-- Bó hoa hồng pastel vẽ bằng SVG -->
+            <div class="flex justify-center mb-4">
+                <svg viewBox="0 0 220 220" class="w-44 h-44 drop-shadow-md" aria-label="Bó hoa hồng pastel">
+                    <!-- Lá xanh -->
+                    <ellipse cx="78" cy="108" rx="18" ry="10" transform="rotate(-38 78 108)" fill="#88A984"/>
+                    <ellipse cx="142" cy="108" rx="18" ry="10" transform="rotate(38 142 108)" fill="#88A984"/>
+                    <ellipse cx="110" cy="70" rx="12" ry="20" fill="#7D9E7A"/>
+                    <ellipse cx="90" cy="86" rx="15" ry="9" transform="rotate(-65 90 86)" fill="#96B692"/>
+                    <ellipse cx="130" cy="86" rx="15" ry="9" transform="rotate(65 130 86)" fill="#96B692"/>
+                    <!-- Giấy gói hoa -->
+                    <polygon points="62,102 158,102 126,188 94,188" fill="#F4DFD7" stroke="#DFBFB4" stroke-width="2"/>
+                    <polygon points="56,108 110,126 94,188 74,174" fill="#ECD0C6" stroke="#DFBFB4" stroke-width="1.5"/>
+                    <polygon points="164,108 110,126 126,188 146,174" fill="#ECD0C6" stroke="#DFBFB4" stroke-width="1.5"/>
+                    <!-- Nơ ruy băng -->
+                    <path d="M95,152 C74,142 74,168 97,158 Z" fill="#C96B70"/>
+                    <path d="M125,152 C146,142 146,168 123,158 Z" fill="#C96B70"/>
+                    <rect x="94" y="148" width="32" height="10" rx="5" fill="#B4535C"/>
+                    <path d="M104,158 L92,190 L101,186 L109,160 Z" fill="#C96B70"/>
+                    <path d="M116,158 L128,190 L119,186 L111,160 Z" fill="#C96B70"/>
+                    <!-- Các bông hoa hồng -->
+                    <g>
+                        <circle cx="110" cy="76" r="19" fill="#E07A83"/>
+                        <circle cx="110" cy="76" r="13" fill="#EC989F"/>
+                        <circle cx="110" cy="76" r="7" fill="#D2616B"/>
+                    </g>
+                    <g>
+                        <circle cx="80" cy="96" r="18" fill="#F2B1B6"/>
+                        <circle cx="80" cy="96" r="12" fill="#F8CBD0"/>
+                        <circle cx="80" cy="96" r="6" fill="#E38A92"/>
+                    </g>
+                    <g>
+                        <circle cx="140" cy="96" r="18" fill="#F2B1B6"/>
+                        <circle cx="140" cy="96" r="12" fill="#F8CBD0"/>
+                        <circle cx="140" cy="96" r="6" fill="#E38A92"/>
+                    </g>
+                    <g>
+                        <circle cx="96" cy="112" r="17" fill="#DC747E"/>
+                        <circle cx="96" cy="112" r="11" fill="#EB959C"/>
+                        <circle cx="96" cy="112" r="5" fill="#C95963"/>
+                    </g>
+                    <g>
+                        <circle cx="124" cy="112" r="17" fill="#F6C2B8"/>
+                        <circle cx="124" cy="112" r="11" fill="#FCE0DA"/>
+                        <circle cx="124" cy="112" r="5" fill="#E79B8E"/>
+                    </g>
+                </svg>
+            </div>
+
+            <p class="text-sm text-stone-600 leading-relaxed mb-6">
+                Cảm ơn em đã chơi cùng anh nhé! Dù ở xa hay gần, mỗi ngày trôi qua anh đều nhớ và thương em rất nhiều. Mong nụ cười của em luôn rạng rỡ như những bông hoa này.
+            </p>
+            <button id="close-bouquet-btn" class="px-7 py-2.5 rounded-full bg-[#5C3A36] hover:bg-[#462B28] text-[#FFFDFB] text-sm font-semibold shadow-md transition-all active:scale-95 cursor-pointer">
+                Nhận hoa & Yêu thương
+            </button>
+        </div>
+    </div>
+
+    <!-- MÀN HÌNH KẾT THÚC KHI ĐỦ 3000 LẦN -->
+    <div id="ending-overlay" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-[#3F2926]/25 backdrop-blur-sm">
+        <div class="glass-panel rounded-3xl p-7 sm:p-10 max-w-md w-full text-center animate-fade-in-up">
+            <p class="text-xs uppercase tracking-[0.2em] text-rose-400 font-semibold mb-2">3000 / 3000 Hoàn Thành</p>
+            <h2 class="font-handwriting text-4xl sm:text-5xl text-[#5C3A36] mb-4">Cảm ơn em đã đọc hết</h2>
+            <p class="text-stone-600 text-sm sm:text-base leading-relaxed mb-6">
+                Đủ 3.000 lần "anh nhớ em" rồi, nhưng nỗi nhớ anh dành cho em thì chẳng bao giờ dừng lại ở con số đó đâu. Hẹn sớm được gặp và ôm em thật chặt!
+            </p>
+            <button id="replay-all-btn" class="px-7 py-3 rounded-full bg-[#5C3A36] hover:bg-[#462B28] text-[#FFFDFB] text-sm font-semibold shadow-md transition-all active:scale-95 cursor-pointer">
+                Xem lại từ đầu
+            </button>
+        </div>
+    </div>
+
+    <!-- THANH TIẾN ĐỘ -->
+    <div id="progress-bar-track">
+        <div id="progress-bar-fill"></div>
+    </div>
+
+    <script>
+        /* =========================================================
+           CẤU HÌNH & TRẠNG THÁI CHUNG
+           ========================================================= */
+        const TOTAL_COUNT = 3000;
+        const stage = document.getElementById('stage');
+        const introOverlay = document.getElementById('intro-overlay');
+        const endingOverlay = document.getElementById('ending-overlay');
+        const startBtn = document.getElementById('start-btn');
+        const replayAllBtn = document.getElementById('replay-all-btn');
+        const counterHud = document.getElementById('counter-hud');
+        const currentCountEl = document.getElementById('current-count');
+        const bottomControls = document.getElementById('bottom-controls');
+        const speedBtn = document.getElementById('speed-btn');
+        const pauseBtn = document.getElementById('pause-btn');
+        const musicToggleBtn = document.getElementById('music-toggle-btn');
+        const musicIcon = document.getElementById('music-icon');
+        const musicLabel = document.getElementById('music-label');
+        const progressBarFill = document.getElementById('progress-bar-fill');
+
+        // Phần tử Mini-game
         const openGameBtn = document.getElementById('open-game-btn');
         const closeGameBtn = document.getElementById('close-game-btn');
         const backToTextBtn = document.getElementById('back-to-text-btn');
@@ -199,11 +444,149 @@
         const bouquetModal = document.getElementById('bouquet-modal');
         const closeBouquetBtn = document.getElementById('close-bouquet-btn');
         const bgMusic = document.getElementById('bg-music');
+
         let usingMp3 = false;
-<!-- ... existing code ... -->
+        let isRunning = false;
+        let isPaused = false;
+        let speedMultiplier = 1;
+        let spawnedCount = 0;
+        let activeItems = [];
+        let lastFrameTime = 0;
+        let spawnAccumulator = 0;
+        let mainRafId = null;
+
+        const rand = (min, max) => min + Math.random() * (max - min);
+        const COLORS = ['#5C3A36', '#8E5054', '#B4535C', '#A16864', '#6E4744', '#C4757B'];
+
+        /* =========================================================
+           TRÌNH PHÁT NHẠC CANON IN D (MP3 + DỰ PHÒNG PIANO SYNTH)
+           ========================================================= */
+        const NOTE_FREQ = {
+            'D2': 73.42, 'F#2': 92.50, 'G2': 98.00, 'A2': 110.00, 'B2': 123.47,
+            'C#3': 138.59, 'D3': 146.83, 'E3': 164.81, 'F#3': 185.00, 'G3': 196.00, 'A3': 220.00, 'B3': 246.94,
+            'C#4': 277.18, 'D4': 293.66, 'E4': 329.63, 'F#4': 369.99, 'G4': 392.00, 'A4': 440.00, 'B4': 493.88,
+            'C#5': 554.37, 'D5': 587.33, 'E5': 659.25, 'F#5': 739.99, 'G5': 783.99, 'A5': 880.00
+        };
+
+        // Vòng hợp âm 8 ô nhịp (mỗi ô 8 nốt móc đơn)
+        const BASS_BARS = [
+            ['D3', 'A3', 'D4', 'F#4', 'A2', 'E3', 'A3', 'C#4'], // D -> A
+            ['B2', 'F#3', 'B3', 'D4', 'F#2', 'C#3', 'F#3', 'A3'], // Bm -> F#m
+            ['G2', 'D3', 'G3', 'B3', 'D2', 'A2', 'D3', 'F#3'], // G -> D
+            ['G2', 'D3', 'G3', 'B3', 'A2', 'E3', 'A3', 'C#4']  // G -> A
+        ];
+
+        const MELODY_SEQ = [
+            // Intro (2 vòng lặng)
+            [null, null, null, null, null, null, null, null],
+            [null, null, null, null, null, null, null, null],
+            // Chủ đề nổi tiếng
+            ['F#5', null, null, null, 'E5', null, null, null],
+            ['D5', null, null, null, 'C#5', null, null, null],
+            ['B4', null, null, null, 'A4', null, null, null],
+            ['B4', null, null, null, 'C#5', null, null, null],
+            // Bè quãng 3
+            [['D5', 'F#5'], null, null, null, ['C#5', 'E5'], null, null, null],
+            [['B4', 'D5'], null, null, null, ['A4', 'C#5'], null, null, null],
+            [['G4', 'B4'], null, null, null, ['F#4', 'A4'], null, null, null],
+            [['G4', 'B4'], null, null, null, ['E4', 'A4'], null, null, null],
+            // Biến tấu móc đơn
+            ['D5', 'F#5', 'A5', 'F#5', 'C#5', 'E5', 'A5', 'E5'],
+            ['B4', 'D5', 'F#5', 'D5', 'A4', 'C#5', 'F#5', 'C#5'],
+            ['G4', 'B4', 'D5', 'B4', 'F#4', 'A4', 'D5', 'A4'],
+            ['G4', 'B4', 'D5', 'G5', 'A4', 'C#5', 'E5', 'A5']
+        ];
+
+        const CanonPlayer = {
+            ctx: null,
+            masterGain: null,
+            isPlaying: false,
+            isMuted: false,
+            timer: null,
+            step: 0,
+
+            init() {
+                if (this.ctx) {
+                    if (this.ctx.state === 'suspended') {
+                        this.ctx.resume().catch(() => {});
+                    }
+                    return;
+                }
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                this.ctx = new AudioCtx();
+                this.masterGain = this.ctx.createGain();
+                this.masterGain.gain.value = 0.35;
+
+                // Hiệu ứng echo mềm như không gian phòng piano
+                const delay = this.ctx.createDelay();
+                delay.delayTime.value = 0.28;
+                const feedback = this.ctx.createGain();
+                feedback.gain.value = 0.22;
+                const wetGain = this.ctx.createGain();
+                wetGain.gain.value = 0.28;
+
+                this.masterGain.connect(this.ctx.destination);
+                this.masterGain.connect(delay);
+                delay.connect(feedback);
+                feedback.connect(delay);
+                delay.connect(wetGain);
+                wetGain.connect(this.ctx.destination);
+            },
+
+            playNote(noteName, duration = 0.85, gainLevel = 0.28) {
+                if (this.isMuted || !this.ctx || !noteName) return;
+                const freq = NOTE_FREQ[noteName];
+                if (!freq) return;
+                const now = this.ctx.currentTime;
+
+                const osc1 = this.ctx.createOscillator();
+                const osc2 = this.ctx.createOscillator();
+                const filter = this.ctx.createBiquadFilter();
+                const env = this.ctx.createGain();
+
+                osc1.type = 'triangle';
+                osc1.frequency.setValueAtTime(freq, now);
+                osc2.type = 'sine';
+                osc2.frequency.setValueAtTime(freq * 2, now);
+
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(1900, now);
+
+                env.gain.setValueAtTime(0.0001, now);
+                env.gain.exponentialRampToValueAtTime(gainLevel, now + 0.018);
+                env.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+                const osc2Gain = this.ctx.createGain();
+                osc2Gain.gain.value = 0.14;
+
+                osc1.connect(filter);
+                osc2.connect(osc2Gain);
+                osc2Gain.connect(filter);
+                filter.connect(env);
+                env.connect(this.masterGain);
+
+                osc1.start(now);
+                osc2.start(now);
+                osc1.stop(now + duration + 0.05);
+                osc2.stop(now + duration + 0.05);
+            },
+
+            playChime() {
+                this.init();
+                this.playNote('F#5', 0.45, 0.24);
+                setTimeout(() => this.playNote('A5', 0.55, 0.2), 90);
+            },
+
+            playVictoryChord() {
+                this.init();
+                ['D4', 'F#4', 'A4', 'D5', 'F#5'].forEach((n, idx) => {
+                    setTimeout(() => this.playNote(n, 1.4, 0.22), idx * 95);
+                });
+            },
+
             start() {
                 this.init();
-                // Ưu tiên phát file mp3 nếu tồn tại (trên GitHub Pages), nếu không tự chuyển sang piano tổng hợp
                 if (bgMusic && window.location.protocol !== 'about:' && window.location.protocol !== 'blob:') {
                     bgMusic.volume = 0.65;
                     bgMusic.muted = this.isMuted;
@@ -224,8 +607,26 @@
             startSynth() {
                 if (this.isPlaying) return;
                 this.isPlaying = true;
-                const eighthMs = 428; // Theo đúng tốc độ sheet ♩ = 70 (~428ms mỗi nốt móc đơn)
-<!-- ... existing code ... -->
+                const eighthMs = 428; // ♩ = 70
+                this.timer = setInterval(() => {
+                    if (this.isMuted) return;
+                    const barIdx = Math.floor(this.step / 8);
+                    const subStep = this.step % 8;
+
+                    const bassNote = BASS_BARS[barIdx % BASS_BARS.length][subStep];
+                    this.playNote(bassNote, 0.9, subStep === 0 || subStep === 4 ? 0.2 : 0.14);
+
+                    const melodyBar = MELODY_SEQ[barIdx % MELODY_SEQ.length];
+                    const mel = melodyBar[subStep];
+                    if (Array.isArray(mel)) {
+                        mel.forEach((n) => this.playNote(n, 1.65, 0.22));
+                    } else if (mel) {
+                        this.playNote(mel, 1.65, 0.28);
+                    }
+                    this.step++;
+                }, eighthMs);
+            },
+
             toggleMute() {
                 this.isMuted = !this.isMuted;
                 if (usingMp3 && bgMusic) {
@@ -239,7 +640,153 @@
                 return !this.isMuted;
             }
         };
-<!-- ... existing code ... -->
+
+        /* =========================================================
+           HIỆU ỨNG CHỮ CHẠY LỘN XỘN 3000 LẦN
+           ========================================================= */
+        function updateCounterUI() {
+            currentCountEl.textContent = String(spawnedCount);
+            const pct = Math.min(100, (spawnedCount / TOTAL_COUNT) * 100);
+            progressBarFill.style.width = `${pct.toFixed(2)}%`;
+
+            if (spawnedCount >= TOTAL_COUNT && isRunning) {
+                isRunning = false;
+                setTimeout(() => {
+                    endingOverlay.classList.remove('hidden');
+                    endingOverlay.classList.add('flex');
+                    CanonPlayer.playVictoryChord();
+                }, 900);
+            }
+        }
+
+        function spawnTextItem() {
+            if (spawnedCount >= TOTAL_COUNT) return;
+            spawnedCount++;
+            updateCounterUI();
+
+            const el = document.createElement('span');
+            el.className = 'floating-phrase';
+            el.textContent = `anh nhớ em #${spawnedCount}`;
+
+            const vw = window.innerWidth;
+            const vh = window.innerHeight;
+            const fontSize = rand(14, 34);
+            const angle = rand(-18, 18);
+            const opacity = rand(0.32, 0.92);
+            const color = COLORS[Math.floor(Math.random() * COLORS.length)];
+
+            // Chọn ngẫu nhiên hướng chạy (trái->phải, phải->trái, dưới->trên, chéo)
+            const mode = Math.floor(Math.random() * 4);
+            let x, y, vx, vy;
+            if (mode === 0) {
+                x = -220; y = rand(30, vh - 40);
+                vx = rand(65, 145); vy = rand(-18, 18);
+            } else if (mode === 1) {
+                x = vw + 60; y = rand(30, vh - 40);
+                vx = -rand(65, 145); vy = rand(-18, 18);
+            } else if (mode === 2) {
+                x = rand(10, vw - 160); y = vh + 40;
+                vx = rand(-22, 22); vy = -rand(55, 120);
+            } else {
+                x = rand(-180, vw * 0.4); y = rand(-40, vh * 0.4);
+                vx = rand(55, 115); vy = rand(40, 95);
+            }
+
+            el.style.fontSize = `${fontSize.toFixed(1)}px`;
+            el.style.color = color;
+            el.style.opacity = opacity.toFixed(2);
+            el.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${angle.toFixed(1)}deg)`;
+            stage.appendChild(el);
+
+            activeItems.push({ el, x, y, vx, vy, angle, life: 0, maxLife: rand(8, 15) });
+        }
+
+        // Chạm/click lên nền để chữ gần đó tản ra nhẹ nhàng
+        stage.addEventListener('pointerdown', (e) => {
+            if (!isRunning) return;
+            const px = e.clientX;
+            const py = e.clientY;
+            activeItems.forEach((item) => {
+                const dx = item.x - px;
+                const dy = item.y - py;
+                const dist = Math.hypot(dx, dy);
+                if (dist < 170 && dist > 1) {
+                    const push = (1 - dist / 170) * 90;
+                    item.x += (dx / dist) * push;
+                    item.y += (dy / dist) * push;
+                }
+            });
+        });
+
+        function mainLoop(timestamp) {
+            if (!lastFrameTime) lastFrameTime = timestamp;
+            const dt = Math.min(0.05, (timestamp - lastFrameTime) / 1000);
+            lastFrameTime = timestamp;
+
+            if (isRunning && !isPaused) {
+                const modalOpen = !gameModal.classList.contains('hidden');
+                const spawnRate = (modalOpen ? 2.5 : 8.5) * speedMultiplier;
+                spawnAccumulator += dt * spawnRate;
+
+                while (spawnAccumulator >= 1 && spawnedCount < TOTAL_COUNT) {
+                    spawnTextItem();
+                    spawnAccumulator -= 1;
+                }
+
+                const vw = window.innerWidth;
+                const vh = window.innerHeight;
+                for (let i = activeItems.length - 1; i >= 0; i--) {
+                    const item = activeItems[i];
+                    item.x += item.vx * dt * speedMultiplier;
+                    item.y += item.vy * dt * speedMultiplier;
+                    item.life += dt;
+                    item.el.style.transform = `translate3d(${item.x.toFixed(1)}px, ${item.y.toFixed(1)}px, 0) rotate(${item.angle.toFixed(1)}deg)`;
+
+                    const outOfBounds = item.x < -320 || item.x > vw + 320 || item.y < -120 || item.y > vh + 120;
+                    if (outOfBounds || item.life > item.maxLife) {
+                        item.el.remove();
+                        activeItems.splice(i, 1);
+                    }
+                }
+            }
+
+            mainRafId = requestAnimationFrame(mainLoop);
+        }
+
+        function startExperience() {
+            introOverlay.classList.add('hidden');
+            counterHud.classList.remove('hidden');
+            bottomControls.classList.remove('hidden');
+            bottomControls.classList.add('flex');
+            musicToggleBtn.classList.remove('hidden');
+            musicToggleBtn.classList.add('flex');
+
+            isRunning = true;
+            isPaused = false;
+            lastFrameTime = 0;
+            CanonPlayer.start();
+
+            if (!mainRafId) {
+                mainRafId = requestAnimationFrame(mainLoop);
+            }
+        }
+
+        function resetAll() {
+            endingOverlay.classList.add('hidden');
+            endingOverlay.classList.remove('flex');
+            activeItems.forEach((item) => item.el.remove());
+            activeItems = [];
+            spawnedCount = 0;
+            spawnAccumulator = 0;
+            updateCounterUI();
+            isRunning = true;
+            isPaused = false;
+            pauseBtn.textContent = 'Tạm dừng';
+        }
+
+        /* =========================================================
+           QUẢN LÝ MODAL MINI-GAME & BÓ HOA
+           ========================================================= */
         function openGameModal() {
             stopCatcherGame();
             showGameMenu();
@@ -261,6 +808,100 @@
             catcherGameView.classList.add('hidden');
         }
 
+        function openBouquetModal() {
+            bouquetModal.classList.remove('hidden');
+            bouquetModal.classList.add('flex');
+        }
+
+        function closeBouquetModal() {
+            bouquetModal.classList.add('hidden');
+            bouquetModal.classList.remove('flex');
+        }
+
+        /* =========================================================
+           MINI-GAME 1: MẢNH GHÉP KÝ ỨC (4x3)
+           ========================================================= */
+        const MEMORY_PAIRS = [
+            { icon: '☕', msg: 'Ly cà phê buổi sáng càng ngon hơn khi nghĩ tới em!' },
+            { icon: '🌙', msg: 'Chúc em mỗi tối ngủ thật ngon và mơ thấy anh.' },
+            { icon: '🎧', msg: 'Giai điệu Canon in D này anh dành riêng cho em.' },
+            { icon: '🌸', msg: 'Nụ cười của em luôn dịu dàng như nắng sớm.' },
+            { icon: '💌', msg: 'Anh có cả ngàn lời thương muốn gửi đến em.' },
+            { icon: '✨', msg: 'Cảm ơn em đã bước vào cuộc đời anh thật đẹp.' }
+        ];
+        let flippedCards = [];
+        let matchedPairs = 0;
+        let lockBoard = false;
+
+        function buildMemoryGame() {
+            memoryGrid.innerHTML = '';
+            flippedCards = [];
+            matchedPairs = 0;
+            lockBoard = false;
+            gamePairsEl.textContent = '0';
+            gameMessageEl.textContent = 'Chạm 2 thẻ giống nhau để mở khóa ký ức của tụi mình nhé!';
+
+            const deck = [...MEMORY_PAIRS, ...MEMORY_PAIRS]
+                .map((item) => ({ ...item, sort: Math.random() }))
+                .sort((a, b) => a.sort - b.sort);
+
+            deck.forEach((item) => {
+                const btn = document.createElement('button');
+                btn.className = 'memory-card';
+                btn.dataset.icon = item.icon;
+                btn.dataset.msg = item.msg;
+                btn.innerHTML = `
+                    <div class="memory-card-inner">
+                        <div class="memory-card-face memory-card-front">?</div>
+                        <div class="memory-card-face memory-card-back">${item.icon}</div>
+                    </div>
+                `;
+                btn.addEventListener('click', () => onFlipCard(btn));
+                memoryGrid.appendChild(btn);
+            });
+        }
+
+        function onFlipCard(card) {
+            if (lockBoard || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+            card.classList.add('flipped');
+            flippedCards.push(card);
+
+            if (flippedCards.length === 2) {
+                lockBoard = true;
+                const [first, second] = flippedCards;
+                if (first.dataset.icon === second.dataset.icon) {
+                    first.classList.add('matched');
+                    second.classList.add('matched');
+                    matchedPairs++;
+                    gamePairsEl.textContent = String(matchedPairs);
+                    gameMessageEl.textContent = first.dataset.msg;
+
+                    const bonus = Math.min(200, TOTAL_COUNT - spawnedCount);
+                    spawnedCount = Math.min(TOTAL_COUNT, spawnedCount + bonus);
+                    updateCounterUI();
+                    CanonPlayer.playChime();
+
+                    flippedCards = [];
+                    lockBoard = false;
+
+                    if (matchedPairs === MEMORY_PAIRS.length) {
+                        CanonPlayer.playVictoryChord();
+                        setTimeout(() => {
+                            closeGameModal();
+                            openBouquetModal();
+                        }, 650);
+                    }
+                } else {
+                    setTimeout(() => {
+                        first.classList.remove('flipped');
+                        second.classList.remove('flipped');
+                        flippedCards = [];
+                        lockBoard = false;
+                    }, 650);
+                }
+            }
+        }
+
         function openMemoryGame() {
             stopCatcherGame();
             gameModalTitle.textContent = 'Mảnh Ghép Ký Ức';
@@ -278,7 +919,7 @@
         let catcherRunning = false;
         let catcherScore = 0;
         let catcherLives = 3;
-        let catcherBasketX = 50; // % theo chiều ngang khung
+        let catcherBasketX = 50;
         let catcherTargetX = 50;
         let catcherItems = [];
         let catcherSpawnTimer = null;
@@ -349,7 +990,6 @@
             const dt = Math.min(0.05, (timestamp - catcherLastTime) / 1000);
             catcherLastTime = timestamp;
 
-            // Làm mượt chuyển động rỏ hứng bằng lerp
             catcherBasketX += (catcherTargetX - catcherBasketX) * Math.min(1, dt * 18);
             catcherBasket.style.left = `${catcherBasketX.toFixed(2)}%`;
 
@@ -433,10 +1073,11 @@
             catcherRafId = requestAnimationFrame(catcherLoop);
         }
 
-        // Vòng lặp hoạt ảnh chính
-<!-- ... existing code ... -->
-        // Gắn sự kiện nút bấm
+        /* =========================================================
+           GẮN SỰ KIỆN NÚT BẤM
+           ========================================================= */
         startBtn.addEventListener('click', startExperience);
+        replayAllBtn.addEventListener('click', resetAll);
         openGameBtn.addEventListener('click', openGameModal);
         closeGameBtn.addEventListener('click', closeGameModal);
         backToTextBtn.addEventListener('click', closeGameModal);
@@ -447,4 +1088,22 @@
         restartGameBtn.addEventListener('click', buildMemoryGame);
         restartCatcherBtn.addEventListener('click', openCatcherGame);
         closeBouquetBtn.addEventListener('click', closeBouquetModal);
-<!-- ... existing code ... -->
+
+        speedBtn.addEventListener('click', () => {
+            speedMultiplier = speedMultiplier === 1 ? 2 : (speedMultiplier === 2 ? 4 : 1);
+            speedBtn.textContent = `Tốc độ: ${speedMultiplier}x`;
+        });
+
+        pauseBtn.addEventListener('click', () => {
+            isPaused = !isPaused;
+            pauseBtn.textContent = isPaused ? 'Tiếp tục' : 'Tạm dừng';
+        });
+
+        musicToggleBtn.addEventListener('click', () => {
+            const isOn = CanonPlayer.toggleMute();
+            musicIcon.textContent = isOn ? '🎵' : '🔇';
+            musicLabel.textContent = isOn ? 'Canon in D: Bật' : 'Canon in D: Tắt';
+        });
+    </script>
+</body>
+</html>
