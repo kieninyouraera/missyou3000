@@ -1,448 +1,450 @@
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Anh Nhớ Em 3000 Lần</title>
-    
-    <!-- Tải Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Tải Google Fonts hỗ trợ tiếng Việt đẹp mắt: Inter, Quicksand và Pacifico -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Pacifico&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
-    
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Quicksand', 'Inter', 'sans-serif'],
-                        handwriting: ['Pacifico', 'cursive'],
-                    }
-                }
-            }
+<!-- ... existing code ... -->
+        .memory-card.matched .memory-card-back {
+            background: linear-gradient(145deg, #FFF7F2, #FDE8E4);
+            border-color: rgba(212, 116, 122, 0.75);
+            box-shadow: 0 0 18px rgba(244, 148, 154, 0.32);
         }
-    </script>
 
-    <style>
-        /* Nền kem hồng tối giản, ấm áp và nghệ thuật để nổi bật chữ */
-        body {
-            background: radial-gradient(circle at 50% 45%, #FFFDFB 0%, #FBF3EE 55%, #F4E6E1 100%);
-            min-height: 100vh;
-            height: 100vh;
+        /* Vùng chơi mini-game Hứng Tim Nhớ Thương */
+        #catcher-arena {
+            position: relative;
+            width: 100%;
+            height: 290px;
+            border-radius: 20px;
+            background: linear-gradient(180deg, rgba(255, 250, 247, 0.92), rgba(247, 232, 226, 0.85));
+            border: 1.5px solid rgba(200, 123, 120, 0.3);
             overflow: hidden;
-            color: #4A3937;
+            touch-action: none;
             user-select: none;
+            cursor: ew-resize;
         }
-
-        /* Không gian chứa chữ trôi nổi */
-        #stage {
-            position: fixed;
-            inset: 0;
-            overflow: hidden;
-            pointer-events: none;
-            z-index: 1;
-        }
-
-        /* Từng dòng chữ "anh nhớ em" */
-        .floating-text {
-            position: fixed;
-            left: 0;
-            top: 0;
-            white-space: nowrap;
-            will-change: transform, opacity;
-            pointer-events: none;
+        #catcher-basket {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 2.2rem;
             line-height: 1;
-            transition: opacity 0.2s linear;
+            pointer-events: none;
+            filter: drop-shadow(0 4px 6px rgba(92, 55, 50, 0.18));
+        }
+        .falling-catch-item {
+            position: absolute;
+            top: 0;
+            font-size: 1.65rem;
+            line-height: 1;
+            pointer-events: none;
+            transform: translate3d(-50%, -28px, 0);
+            will-change: transform;
+            backface-visibility: hidden;
+        }
+        #catcher-basket {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translate3d(-50%, 0, 0);
+            font-size: 2.2rem;
+            line-height: 1;
+            pointer-events: none;
+            filter: drop-shadow(0 4px 6px rgba(92, 55, 50, 0.18));
+            will-change: left, transform;
+        }
+        .falling-catch-item {
+            position: absolute;
+            top: 0;
+            font-size: 1.65rem;
+            line-height: 1;
+            pointer-events: none;
+            transform: translate3d(-50%, -28px, 0);
+            will-change: transform;
+            backface-visibility: hidden;
         }
 
-        /* Hiệu ứng kính mờ tối giản cho thanh điều khiển & hộp thoại */
-        .glass-panel {
-            background: rgba(255, 252, 249, 0.72);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(190, 120, 115, 0.18);
-            box-shadow: 0 12px 36px rgba(92, 55, 50, 0.08);
-        }
-
-        /* Hiệu ứng hiện dần mượt mà */
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(16px) scale(0.98);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
-        }
-        .animate-fade-in-up {
-            animation: fadeInUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
-    </style>
-</head>
-<body class="antialiased">
-
+        /* Thanh tiến độ mảnh ở đáy màn hình */
+<!-- ... existing code ... -->
     <!-- Không gian hiển thị chữ chạy lộn xộn -->
     <div id="stage" aria-hidden="true"></div>
 
+    <!-- Nhạc nền MP3 (đặt file canon-in-d.mp3 cùng thư mục với index.html trên GitHub) -->
+    <audio id="bg-music" loop preload="auto">
+        <source src="canon-in-d.mp3" type="audio/mpeg">
+    </audio>
+
     <!-- MÀN HÌNH MỞ ĐẦU TỐI GIẢN -->
-    <div id="intro-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 transition-all duration-700 ease-in-out" style="background: radial-gradient(circle at 50% 45%, #FFFDFB 0%, #FBF3EE 60%, #F4E6E1 100%);">
-        <div class="glass-panel rounded-3xl p-8 sm:p-12 max-w-md w-full text-center">
-            <p class="text-xs uppercase tracking-[0.25em] text-rose-400 font-semibold mb-4">
-                Gửi Trần Quỳnh Trang
-            </p>
-            <h1 class="font-handwriting text-3xl sm:text-4xl text-[#5C3A36] mb-4 leading-relaxed">
-                Anh nhớ em
-            </h1>
+<!-- ... existing code ... -->
             <p class="text-stone-600 text-sm sm:text-base mb-8 leading-relaxed">
-                3.000 lần nhớ thương, trôi nổi khắp không gian này. Chạm nhẹ để bắt đầu.
+                3.000 lần nhớ thương kèm giai điệu <strong>Canon in D (Piano)</strong> ấm áp.<br>
+                Chạm nhẹ lên màn hình để chữ tản ra, hoặc bấm nút <strong>Chơi game</strong> để chọn 1 trong 2 trò chơi nhỏ đầy bất ngờ!
             </p>
-            <button id="start-btn" class="w-full sm:w-auto px-9 py-3.5 rounded-full bg-[#5C3A36] hover:bg-[#462B28] text-[#FFFDFB] font-semibold text-base tracking-wide shadow-md transition-all duration-300 transform hover:scale-105 active:scale-95 cursor-pointer">
-                Bắt đầu
-            </button>
-        </div>
-    </div>
+<!-- ... existing code ... -->
+    <!-- POPUP MINI-GAME: CHỌN 1 TRONG 2 TRÒ CHƠI -->
+    <div id="game-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-3 sm:p-4 bg-[#3F2926]/28 backdrop-blur-sm">
+        <div class="glass-panel rounded-3xl p-5 sm:p-7 max-w-md w-full animate-fade-in-up">
+            <div class="flex items-start justify-between gap-3 mb-3">
+                <div>
+                    <p class="text-[11px] uppercase tracking-[0.2em] text-rose-400 font-semibold">Mini-game</p>
+                    <h2 id="game-modal-title" class="font-handwriting text-2xl sm:text-3xl text-[#5C3A36]">Chọn Trò Chơi</h2>
+                </div>
+                <button id="close-game-btn" class="w-8 h-8 rounded-full bg-white/80 hover:bg-white text-[#5C3A36] border border-stone-200/80 flex items-center justify-center text-lg leading-none cursor-pointer transition-all active:scale-95" aria-label="Đóng trò chơi">
+                    ×
+                </button>
+            </div>
 
-    <!-- BỘ ĐẾM TINH TẾ Ở GÓC TRÊN BÊN PHẢI -->
-    <div id="counter-hud" class="fixed top-4 right-4 sm:top-6 sm:right-6 z-30 opacity-0 pointer-events-none transition-opacity duration-500">
-        <div class="glass-panel rounded-full px-4 py-2 flex items-center gap-2">
-            <span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>
-            <span id="counter-current" class="font-bold text-[#5C3A36] text-sm sm:text-base tabular-nums">0</span>
-            <span class="text-stone-400 text-xs sm:text-sm">/</span>
-            <span class="text-stone-500 text-xs sm:text-sm tabular-nums font-medium">3000</span>
-        </div>
-    </div>
+            <!-- MÀN HÌNH 1: MENU CHỌN 1 TRONG 2 TRÒ CHƠI -->
+            <div id="game-menu-view" class="space-y-3 py-2">
+                <p class="text-xs sm:text-sm text-stone-600 mb-3">
+                    Chọn một trò chơi em thích nhé. Hoàn thành trò nào cũng sẽ có một <strong>bó hoa hồng</strong> cùng lời nhắn gửi riêng cho em!
+                </p>
+                <button id="pick-memory-btn" class="w-full text-left rounded-2xl p-4 bg-white/80 hover:bg-white border border-rose-200/70 transition-all active:scale-[0.98] cursor-pointer flex items-center gap-3.5 shadow-sm">
+                    <span class="text-3xl shrink-0">🧩</span>
+                    <div>
+                        <p class="font-bold text-[#5C3A36] text-sm sm:text-base">Mảnh Ghép Ký Ức</p>
+                        <p class="text-xs text-stone-500">Lật 12 thẻ tìm 6 cặp kỷ niệm · Mỗi cặp +200 lần nhớ</p>
+                    </div>
+                </button>
+                <button id="pick-catcher-btn" class="w-full text-left rounded-2xl p-4 bg-white/80 hover:bg-white border border-rose-200/70 transition-all active:scale-[0.98] cursor-pointer flex items-center gap-3.5 shadow-sm">
+                    <span class="text-3xl shrink-0">🧺</span>
+                    <div>
+                        <p class="font-bold text-[#5C3A36] text-sm sm:text-base">Hứng Tim Nhớ Thương</p>
+                        <p class="text-xs text-stone-500">Di chuyển rỏ hứng đủ 10 trái tim · Né mây xám buồn</p>
+                    </div>
+                </button>
+            </div>
 
-    <!-- THANH ĐIỀU KHIỂN NHỎ GỌN Ở DƯỚI -->
-    <div id="controls-hud" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-30 opacity-0 pointer-events-none transition-opacity duration-500 w-max max-w-[92vw]">
-        <div class="glass-panel rounded-full px-2.5 py-2 flex items-center gap-1.5 sm:gap-2">
-            <button id="pause-btn" class="px-4 py-1.5 rounded-full bg-[#5C3A36] hover:bg-[#462B28] text-[#FFFDFB] text-xs sm:text-sm font-semibold transition-all active:scale-95 cursor-pointer">
-                Tạm dừng
-            </button>
-            <button id="speed-btn" class="px-3.5 py-1.5 rounded-full bg-white/80 hover:bg-white text-[#5C3A36] border border-stone-200/80 text-xs sm:text-sm font-semibold transition-all active:scale-95 cursor-pointer tabular-nums">
-                Tốc độ: 1x
-            </button>
-            <button id="skip-btn" class="px-3.5 py-1.5 rounded-full bg-white/60 hover:bg-white text-stone-600 border border-stone-200/70 text-xs sm:text-sm font-medium transition-all active:scale-95 cursor-pointer">
-                Kết thúc
-            </button>
-        </div>
-    </div>
+            <!-- MÀN HÌNH 2: GAME MẢNH GHÉP KÝ ỨC -->
+            <div id="memory-game-view" class="hidden">
+                <div class="flex items-center justify-between text-xs sm:text-sm text-stone-600 mb-3">
+                    <span>Đã ghép: <strong id="game-pairs" class="text-[#5C3A36]">0</strong> / 6 cặp</span>
+                    <span>Mỗi cặp <strong class="text-[#B4535C]">+200</strong> lần nhớ</span>
+                </div>
 
-    <!-- THÔNG ĐIỆP KẾT THÚC Ở GIỮA MÀN HÌNH -->
-    <div id="ending-screen" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-[#F7ECE7]/60 backdrop-blur-sm">
-        <div class="glass-panel rounded-3xl p-8 sm:p-12 max-w-lg w-full text-center animate-fade-in-up">
-            <p class="text-xs uppercase tracking-[0.25em] text-rose-400 font-semibold mb-3">
-                3000 / 3000
-            </p>
-            <h2 class="font-handwriting text-3xl sm:text-4xl text-[#5C3A36] mb-5 leading-relaxed">
-                Đủ 3.000 lần rồi...
-            </h2>
-            <p class="text-stone-600 text-sm sm:text-base leading-relaxed mb-8">
-                Nhưng thật ra, từng ấy chữ vẫn chẳng thể nào nói hết được nỗi nhớ của anh dành cho em. Cảm ơn em vì đã luôn ở đây, làm dịu lại cả thế giới của anh.
-            </p>
-            <div class="flex flex-wrap items-center justify-center gap-3">
-                <button id="replay-btn" class="px-7 py-2.5 rounded-full bg-[#5C3A36] hover:bg-[#462B28] text-[#FFFDFB] text-sm font-semibold shadow-md transition-all transform hover:scale-105 active:scale-95 cursor-pointer">
-                    Xem lại từ đầu
+                <!-- Lưới thẻ 4x3 -->
+                <div id="memory-grid" class="grid grid-cols-4 gap-2 sm:gap-2.5 mb-4"></div>
+
+                <!-- Thông báo lời nhắn khi ghép đúng -->
+                <div class="min-h-[42px] flex items-center justify-center rounded-2xl bg-white/60 border border-rose-200/50 px-3 py-2 text-center mb-4">
+                    <p id="game-message" class="text-xs sm:text-sm text-[#5C3A36] font-medium">
+                        Chạm 2 thẻ giống nhau để mở khóa ký ức của tụi mình nhé!
+                    </p>
+                </div>
+
+                <div class="flex items-center justify-center gap-2">
+                    <button id="back-to-menu-from-memory" class="px-4 py-2 rounded-full bg-white/80 hover:bg-white text-[#5C3A36] border border-stone-200/80 text-xs sm:text-sm font-semibold transition-all active:scale-95 cursor-pointer">
+                        Đổi trò chơi
+                    </button>
+                    <button id="restart-game-btn" class="px-4 py-2 rounded-full bg-[#5C3A36] hover:bg-[#462B28] text-[#FFFDFB] text-xs sm:text-sm font-semibold transition-all active:scale-95 cursor-pointer">
+                        Chơi lại
+                    </button>
+                </div>
+            </div>
+
+            <!-- MÀN HÌNH 3: GAME HỨNG TIM NHỚ THƯƠNG -->
+            <div id="catcher-game-view" class="hidden">
+                <div class="flex items-center justify-between text-xs sm:text-sm text-stone-600 mb-2.5">
+                    <span>Đã hứng: <strong id="catcher-score" class="text-[#B4535C]">0</strong> / 10 tim</span>
+                    <span id="catcher-lives">❤️ ❤️ ❤️</span>
+                </div>
+
+                <div id="catcher-arena" class="mb-3">
+                    <div id="catcher-basket" aria-hidden="true">🧺</div>
+                </div>
+
+                <div class="min-h-[38px] flex items-center justify-center rounded-2xl bg-white/60 border border-rose-200/50 px-3 py-1.5 text-center mb-4">
+                    <p id="catcher-message" class="text-xs sm:text-sm text-[#5C3A36] font-medium">
+                        Kéo hoặc rê chuột trong khung để hứng đủ 10 trái tim nhé!
+                    </p>
+                </div>
+
+                <div class="flex items-center justify-center gap-2">
+                    <button id="back-to-menu-from-catcher" class="px-4 py-2 rounded-full bg-white/80 hover:bg-white text-[#5C3A36] border border-stone-200/80 text-xs sm:text-sm font-semibold transition-all active:scale-95 cursor-pointer">
+                        Đổi trò chơi
+                    </button>
+                    <button id="restart-catcher-btn" class="px-4 py-2 rounded-full bg-[#5C3A36] hover:bg-[#462B28] text-[#FFFDFB] text-xs sm:text-sm font-semibold transition-all active:scale-95 cursor-pointer">
+                        Chơi lại
+                    </button>
+                </div>
+            </div>
+
+            <div class="mt-3 pt-2 border-t border-rose-200/40 flex justify-center">
+                <button id="back-to-text-btn" class="px-5 py-1.5 rounded-full text-stone-500 hover:text-[#5C3A36] text-xs sm:text-sm font-medium transition-all cursor-pointer">
+                    Quay lại ngắm chữ chạy
                 </button>
             </div>
         </div>
     </div>
+<!-- ... existing code ... -->
+        // Phần tử Mini-game (Menu chọn 2 trò chơi)
+        const openGameBtn = document.getElementById('open-game-btn');
+        const closeGameBtn = document.getElementById('close-game-btn');
+        const backToTextBtn = document.getElementById('back-to-text-btn');
+        const restartGameBtn = document.getElementById('restart-game-btn');
+        const gameModal = document.getElementById('game-modal');
+        const gameModalTitle = document.getElementById('game-modal-title');
+        const gameMenuView = document.getElementById('game-menu-view');
+        const memoryGameView = document.getElementById('memory-game-view');
+        const catcherGameView = document.getElementById('catcher-game-view');
+        const pickMemoryBtn = document.getElementById('pick-memory-btn');
+        const pickCatcherBtn = document.getElementById('pick-catcher-btn');
+        const backToMenuFromMemory = document.getElementById('back-to-menu-from-memory');
+        const backToMenuFromCatcher = document.getElementById('back-to-menu-from-catcher');
+        const memoryGrid = document.getElementById('memory-grid');
+        const gamePairsEl = document.getElementById('game-pairs');
+        const gameMessageEl = document.getElementById('game-message');
+        const catcherArena = document.getElementById('catcher-arena');
+        const catcherBasket = document.getElementById('catcher-basket');
+        const catcherScoreEl = document.getElementById('catcher-score');
+        const catcherLivesEl = document.getElementById('catcher-lives');
+        const catcherMessageEl = document.getElementById('catcher-message');
+        const restartCatcherBtn = document.getElementById('restart-catcher-btn');
+        const bouquetModal = document.getElementById('bouquet-modal');
+        const closeBouquetBtn = document.getElementById('close-bouquet-btn');
+        const bgMusic = document.getElementById('bg-music');
+        let usingMp3 = false;
+<!-- ... existing code ... -->
+            start() {
+                this.init();
+                // Ưu tiên phát file mp3 nếu tồn tại (trên GitHub Pages), nếu không tự chuyển sang piano tổng hợp
+                if (bgMusic && window.location.protocol !== 'about:' && window.location.protocol !== 'blob:') {
+                    bgMusic.volume = 0.65;
+                    bgMusic.muted = this.isMuted;
+                    const playPromise = bgMusic.play();
+                    if (playPromise !== undefined) {
+                        playPromise.then(() => {
+                            usingMp3 = true;
+                        }).catch(() => {
+                            usingMp3 = false;
+                            this.startSynth();
+                        });
+                        return;
+                    }
+                }
+                this.startSynth();
+            },
 
-    <script>
-        const TOTAL_COUNT = 3000;
-        const MAX_ACTIVE_NODES = 110; // Giới hạn số DOM cùng lúc để mượt mà trên mọi thiết bị
-
-        // Bảng màu chữ hài hòa, lãng mạn và dễ đọc trên nền kem
-        const TEXT_COLORS = [
-            '#5C3A36', // Nâu trầm ấm
-            '#7A4E48', // Nâu hồng
-            '#9E625E', // Hồng đất
-            '#B86B6B', // Hồng khô
-            '#C87B78', // Hồng pastel đậm
-            '#4A3937', // Nâu xám tối
-            '#8C5E58', // Đất nung nhẹ
-        ];
-
-        const FONTS = [
-            'Quicksand, sans-serif',
-            'Inter, sans-serif',
-            'Pacifico, cursive',
-        ];
-
-        // Lấy các phần tử giao diện
-        const stage = document.getElementById('stage');
-        const introScreen = document.getElementById('intro-screen');
-        const startBtn = document.getElementById('start-btn');
-        const counterHud = document.getElementById('counter-hud');
-        const counterCurrent = document.getElementById('counter-current');
-        const controlsHud = document.getElementById('controls-hud');
-        const pauseBtn = document.getElementById('pause-btn');
-        const speedBtn = document.getElementById('speed-btn');
-        const skipBtn = document.getElementById('skip-btn');
-        const endingScreen = document.getElementById('ending-screen');
-        const replayBtn = document.getElementById('replay-btn');
-
-        // Trạng thái chạy
-        let spawnedCount = 0;
-        let isRunning = false;
-        let isPaused = false;
-        let isFinished = false;
-        let speedMultiplier = 1;
-        const speedOptions = [1, 2, 4, 8];
-        let speedIndex = 0;
-
-        let activeItems = [];
-        let lastTime = 0;
-        let spawnAccumulator = 0;
-        let rafId = null;
-
-        // Hàm random tiện ích
-        function rand(min, max) {
-            return Math.random() * (max - min) + min;
+            startSynth() {
+                if (this.isPlaying) return;
+                this.isPlaying = true;
+                const eighthMs = 428; // Theo đúng tốc độ sheet ♩ = 70 (~428ms mỗi nốt móc đơn)
+<!-- ... existing code ... -->
+            toggleMute() {
+                this.isMuted = !this.isMuted;
+                if (usingMp3 && bgMusic) {
+                    bgMusic.muted = this.isMuted;
+                    if (!this.isMuted && bgMusic.paused) {
+                        bgMusic.play().catch(() => {});
+                    }
+                } else if (!this.isMuted) {
+                    this.init();
+                }
+                return !this.isMuted;
+            }
+        };
+<!-- ... existing code ... -->
+        function openGameModal() {
+            stopCatcherGame();
+            showGameMenu();
+            gameModal.classList.remove('hidden');
+            gameModal.classList.add('flex');
         }
 
-        // Khởi tạo một dòng chữ "anh nhớ em" trôi nổi lộn xộn
-        function spawnTextItem() {
-            if (spawnedCount >= TOTAL_COUNT) return;
-            spawnedCount++;
-            counterCurrent.textContent = spawnedCount;
+        function closeGameModal() {
+            stopCatcherGame();
+            gameModal.classList.add('hidden');
+            gameModal.classList.remove('flex');
+        }
 
-            const el = document.createElement('div');
-            el.className = 'floating-text';
+        function showGameMenu() {
+            stopCatcherGame();
+            gameModalTitle.textContent = 'Chọn Trò Chơi';
+            gameMenuView.classList.remove('hidden');
+            memoryGameView.classList.add('hidden');
+            catcherGameView.classList.add('hidden');
+        }
 
-            // 10% dùng font chữ viết tay Pacifico để tạo điểm nhấn nghệ thuật
-            const isScript = Math.random() < 0.14;
-            const fontFamily = isScript ? 'Pacifico, cursive' : FONTS[Math.floor(Math.random() * 2)];
-            const fontSize = isScript ? rand(20, 44) : rand(14, 42);
-            const fontWeight = isScript ? '400' : (Math.random() < 0.35 ? '600' : '400');
-            const color = TEXT_COLORS[Math.floor(Math.random() * TEXT_COLORS.length)];
-            const baseOpacity = rand(0.22, 0.88);
-            const angle = rand(-18, 18); // Góc nghiêng ngẫu nhiên
-
-            // Hiển thị chữ đa dạng tinh tế
-            el.textContent = Math.random() < 0.08 ? `anh nhớ em (${spawnedCount})` : 'anh nhớ em';
-            el.style.fontFamily = fontFamily;
-            el.style.fontSize = `${fontSize}px`;
-            el.style.fontWeight = fontWeight;
-            el.style.color = color;
-            el.style.opacity = '0';
-
-            const w = window.innerWidth;
-            const h = window.innerHeight;
-
-            // Chọn ngẫu nhiên hướng chạy lộn xộn: trái->phải, phải->trái, trên->dưới, dưới->lên, hoặc chéo
-            const mode = Math.floor(Math.random() * 6);
-            let x, y, vx, vy;
-            const speed = rand(55, 165); // px mỗi giây
-
-            switch (mode) {
-                case 0: // Trái sang phải (hơi chéo)
-                    x = -260;
-                    y = rand(20, h - 40);
-                    vx = speed;
-                    vy = rand(-30, 30);
-                    break;
-                case 1: // Phải sang trái (hơi chéo)
-                    x = w + 60;
-                    y = rand(20, h - 40);
-                    vx = -speed;
-                    vy = rand(-30, 30);
-                    break;
-                case 2: // Dưới lên trên (mưa ngược)
-                    x = rand(-40, w - 120);
-                    y = h + 60;
-                    vx = rand(-45, 45);
-                    vy = -speed * 0.85;
-                    break;
-                case 3: // Trên xuống dưới (mưa chữ)
-                    x = rand(-40, w - 120);
-                    y = -60;
-                    vx = rand(-45, 45);
-                    vy = speed * 0.85;
-                    break;
-                case 4: // Chéo từ góc trên-trái xuống dưới-phải
-                    x = rand(-220, w * 0.4);
-                    y = -60;
-                    vx = speed * 0.85;
-                    vy = speed * 0.65;
-                    break;
-                default: // Chéo từ góc dưới-phải lên trên-trái
-                    x = rand(w * 0.4, w + 100);
-                    y = h + 60;
-                    vx = -speed * 0.85;
-                    vy = -speed * 0.65;
-                    break;
+        function openMemoryGame() {
+            stopCatcherGame();
+            gameModalTitle.textContent = 'Mảnh Ghép Ký Ức';
+            gameMenuView.classList.add('hidden');
+            memoryGameView.classList.remove('hidden');
+            catcherGameView.classList.add('hidden');
+            if (!memoryGrid.children.length) {
+                buildMemoryGame();
             }
+        }
 
-            const life = rand(4.5, 9.5); // Thời gian tồn tại (giây)
-            stage.appendChild(el);
+        /* =========================================================
+           MINI-GAME 2: HỨNG TIM NHỚ THƯƠNG
+           ========================================================= */
+        let catcherRunning = false;
+        let catcherScore = 0;
+        let catcherLives = 3;
+        let catcherBasketX = 50; // % theo chiều ngang khung
+        let catcherTargetX = 50;
+        let catcherItems = [];
+        let catcherSpawnTimer = null;
+        let catcherRafId = null;
+        let catcherLastTime = 0;
+        const CATCHER_TARGET = 10;
 
-            const item = {
+        function setBasketPosition(clientX) {
+            const rect = catcherArena.getBoundingClientRect();
+            const relX = ((clientX - rect.left) / rect.width) * 100;
+            catcherTargetX = Math.max(8, Math.min(92, relX));
+        }
+
+        catcherArena.addEventListener('pointermove', (e) => {
+            if (!catcherRunning) return;
+            setBasketPosition(e.clientX);
+        });
+        catcherArena.addEventListener('pointerdown', (e) => {
+            if (!catcherRunning) return;
+            setBasketPosition(e.clientX);
+        });
+
+        function renderCatcherLives() {
+            catcherLivesEl.textContent = '❤️ '.repeat(Math.max(0, catcherLives)).trim() || '💔';
+        }
+
+        function clearCatcherItems() {
+            catcherItems.forEach((item) => item.el.remove());
+            catcherItems = [];
+        }
+
+        function stopCatcherGame() {
+            catcherRunning = false;
+            if (catcherSpawnTimer) {
+                clearInterval(catcherSpawnTimer);
+                catcherSpawnTimer = null;
+            }
+            if (catcherRafId) {
+                cancelAnimationFrame(catcherRafId);
+                catcherRafId = null;
+            }
+            clearCatcherItems();
+        }
+
+        function spawnCatcherItem() {
+            if (!catcherRunning) return;
+            const isCloud = Math.random() < 0.24;
+            const el = document.createElement('div');
+            el.className = 'falling-catch-item';
+            el.textContent = isCloud ? '☁️' : (Math.random() < 0.25 ? '💖' : '💗');
+            const x = rand(10, 90);
+            el.style.left = `${x}%`;
+            el.style.transform = 'translate3d(-50%, -28px, 0)';
+            catcherArena.appendChild(el);
+
+            catcherItems.push({
                 el,
                 x,
-                y,
-                vx,
-                vy,
-                angle,
-                baseOpacity,
-                age: 0,
-                life,
-            };
+                y: -28,
+                speed: isCloud ? rand(95, 135) : rand(80, 128),
+                isCloud
+            });
+        }
 
-            el.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${angle}deg)`;
-            activeItems.push(item);
+        function catcherLoop(timestamp) {
+            if (!catcherRunning) return;
+            if (!catcherLastTime) catcherLastTime = timestamp;
+            const dt = Math.min(0.05, (timestamp - catcherLastTime) / 1000);
+            catcherLastTime = timestamp;
 
-            // Nếu vượt quá số node cho phép, xóa node cũ nhất để không lag
-            while (activeItems.length > MAX_ACTIVE_NODES) {
-                const oldest = activeItems.shift();
-                oldest.el.remove();
+            // Làm mượt chuyển động rỏ hứng bằng lerp
+            catcherBasketX += (catcherTargetX - catcherBasketX) * Math.min(1, dt * 18);
+            catcherBasket.style.left = `${catcherBasketX.toFixed(2)}%`;
+
+            const arenaH = catcherArena.clientHeight;
+            const catchTop = arenaH - 52;
+            const catchBottom = arenaH - 8;
+
+            for (let i = catcherItems.length - 1; i >= 0; i--) {
+                const item = catcherItems[i];
+                item.y += item.speed * dt;
+                item.el.style.transform = `translate3d(-50%, ${item.y.toFixed(1)}px, 0)`;
+
+                const inCatchY = item.y >= catchTop && item.y <= catchBottom;
+                const inCatchX = Math.abs(item.x - catcherBasketX) <= 13;
+
+                if (inCatchY && inCatchX) {
+                    item.el.remove();
+                    catcherItems.splice(i, 1);
+
+                    if (item.isCloud) {
+                        catcherLives--;
+                        renderCatcherLives();
+                        catcherMessageEl.textContent = 'Ui trúng mây xám rồi, né nó ra nhé!';
+                        if (catcherLives <= 0) {
+                            stopCatcherGame();
+                            catcherMessageEl.textContent = 'Hết lượt rồi! Bấm "Chơi lại" để thử sức nhé!';
+                            return;
+                        }
+                    } else {
+                        catcherScore++;
+                        catcherScoreEl.textContent = String(catcherScore);
+                        const bonus = Math.min(30, TOTAL_COUNT - spawnedCount);
+                        spawnedCount = Math.min(TOTAL_COUNT, spawnedCount + bonus);
+                        updateCounterUI();
+                        CanonPlayer.playChime();
+                        catcherMessageEl.textContent = `Hứng được trái tim! +${bonus} lần nhớ thương`;
+
+                        if (catcherScore >= CATCHER_TARGET) {
+                            stopCatcherGame();
+                            CanonPlayer.playVictoryChord();
+                            catcherMessageEl.textContent = 'Tuyệt vời! Em đã hứng đủ 10 trái tim rồi!';
+                            setTimeout(() => {
+                                closeGameModal();
+                                openBouquetModal();
+                            }, 750);
+                            return;
+                        }
+                    }
+                    continue;
+                }
+
+                if (item.y > arenaH + 30) {
+                    item.el.remove();
+                    catcherItems.splice(i, 1);
+                }
             }
+
+            catcherRafId = requestAnimationFrame(catcherLoop);
+        }
+
+        function openCatcherGame() {
+            stopCatcherGame();
+            gameModalTitle.textContent = 'Hứng Tim Nhớ Thương';
+            gameMenuView.classList.add('hidden');
+            memoryGameView.classList.add('hidden');
+            catcherGameView.classList.remove('hidden');
+
+            catcherScore = 0;
+            catcherLives = 3;
+            catcherBasketX = 50;
+            catcherTargetX = 50;
+            catcherBasket.style.left = '50%';
+            catcherScoreEl.textContent = '0';
+            renderCatcherLives();
+            catcherMessageEl.textContent = 'Kéo hoặc rê chuột trong khung để hứng đủ 10 trái tim nhé!';
+
+            catcherRunning = true;
+            catcherLastTime = 0;
+            spawnCatcherItem();
+            catcherSpawnTimer = setInterval(spawnCatcherItem, 850);
+            catcherRafId = requestAnimationFrame(catcherLoop);
         }
 
         // Vòng lặp hoạt ảnh chính
-        function tick(timestamp) {
-            if (!isRunning) return;
-
-            if (!lastTime) lastTime = timestamp;
-            const rawDt = Math.min(0.05, (timestamp - lastTime) / 1000);
-            lastTime = timestamp;
-
-            if (!isPaused) {
-                const dt = rawDt * speedMultiplier;
-
-                // Tốc độ sinh chữ mới (tối đa khoảng 18-24 dòng/giây ở 1x để tạo cảm giác ùa ra lộn xộn mà vẫn nhìn rõ)
-                if (spawnedCount < TOTAL_COUNT) {
-                    const spawnRate = 18; // số dòng/giây ở tốc độ 1x
-                    spawnAccumulator += dt * spawnRate;
-
-                    while (spawnAccumulator >= 1 && spawnedCount < TOTAL_COUNT) {
-                        spawnTextItem();
-                        spawnAccumulator -= 1;
-                    }
-                }
-
-                // Cập nhật vị trí và độ mờ cho từng dòng chữ
-                const w = window.innerWidth;
-                const h = window.innerHeight;
-                const pad = 320;
-
-                for (let i = activeItems.length - 1; i >= 0; i--) {
-                    const item = activeItems[i];
-                    item.age += dt;
-                    item.x += item.vx * dt;
-                    item.y += item.vy * dt;
-
-                    // Làm mờ dần lúc mới xuất hiện và lúc sắp biến mất
-                    const progress = item.age / item.life;
-                    let opacityFactor = 1;
-                    if (progress < 0.12) {
-                        opacityFactor = progress / 0.12;
-                    } else if (progress > 0.8) {
-                        opacityFactor = Math.max(0, (1 - progress) / 0.2);
-                    }
-
-                    item.el.style.transform = `translate3d(${item.x.toFixed(1)}px, ${item.y.toFixed(1)}px, 0) rotate(${item.angle}deg)`;
-                    item.el.style.opacity = (item.baseOpacity * opacityFactor).toFixed(3);
-
-                    const outOfBounds = item.x < -pad || item.x > w + pad || item.y < -pad || item.y > h + pad;
-                    if (item.age >= item.life || outOfBounds) {
-                        item.el.remove();
-                        activeItems.splice(i, 1);
-                    }
-                }
-
-                // Khi đã sinh đủ 3000 lần và chữ cuối đã vơi dần thì hiện thông điệp kết thúc
-                if (spawnedCount >= TOTAL_COUNT && !isFinished && activeItems.length <= 12) {
-                    showEnding();
-                }
-            }
-
-            rafId = requestAnimationFrame(tick);
-        }
-
-        // Bắt đầu chạy
-        function startExperience() {
-            isRunning = true;
-            isPaused = false;
-            isFinished = false;
-            lastTime = 0;
-
-            introScreen.style.opacity = '0';
-            introScreen.style.pointerEvents = 'none';
-            setTimeout(() => {
-                introScreen.style.display = 'none';
-            }, 700);
-
-            counterHud.classList.remove('opacity-0', 'pointer-events-none');
-            controlsHud.classList.remove('opacity-0', 'pointer-events-none');
-
-            // Bắt đầu với vài dòng chữ xuất hiện ngay lập tức
-            for (let i = 0; i < 6; i++) {
-                spawnTextItem();
-            }
-
-            rafId = requestAnimationFrame(tick);
-        }
-
-        // Hiện màn hình kết thúc
-        function showEnding() {
-            isFinished = true;
-            spawnedCount = TOTAL_COUNT;
-            counterCurrent.textContent = TOTAL_COUNT;
-            controlsHud.classList.add('opacity-0', 'pointer-events-none');
-            endingScreen.classList.remove('hidden');
-            endingScreen.classList.add('flex');
-        }
-
-        // Xem lại từ đầu
-        function resetExperience() {
-            if (rafId) cancelAnimationFrame(rafId);
-            activeItems.forEach(item => item.el.remove());
-            activeItems = [];
-            stage.innerHTML = '';
-
-            spawnedCount = 0;
-            spawnAccumulator = 0;
-            isPaused = false;
-            isFinished = false;
-            lastTime = 0;
-            counterCurrent.textContent = '0';
-            pauseBtn.textContent = 'Tạm dừng';
-
-            endingScreen.classList.add('hidden');
-            endingScreen.classList.remove('flex');
-            controlsHud.classList.remove('opacity-0', 'pointer-events-none');
-
-            isRunning = true;
-            for (let i = 0; i < 6; i++) {
-                spawnTextItem();
-            }
-            rafId = requestAnimationFrame(tick);
-        }
-
+<!-- ... existing code ... -->
         // Gắn sự kiện nút bấm
         startBtn.addEventListener('click', startExperience);
-
-        pauseBtn.addEventListener('click', () => {
-            isPaused = !isPaused;
-            pauseBtn.textContent = isPaused ? 'Tiếp tục' : 'Tạm dừng';
-            if (!isPaused) lastTime = performance.now();
-        });
-
-        speedBtn.addEventListener('click', () => {
-            speedIndex = (speedIndex + 1) % speedOptions.length;
-            speedMultiplier = speedOptions[speedIndex];
-            speedBtn.textContent = `Tốc độ: ${speedMultiplier}x`;
-        });
-
-        skipBtn.addEventListener('click', () => {
-            showEnding();
-        });
-
-        replayBtn.addEventListener('click', resetExperience);
-    </script>
-</body>
-</html>
+        openGameBtn.addEventListener('click', openGameModal);
+        closeGameBtn.addEventListener('click', closeGameModal);
+        backToTextBtn.addEventListener('click', closeGameModal);
+        pickMemoryBtn.addEventListener('click', openMemoryGame);
+        pickCatcherBtn.addEventListener('click', openCatcherGame);
+        backToMenuFromMemory.addEventListener('click', showGameMenu);
+        backToMenuFromCatcher.addEventListener('click', showGameMenu);
+        restartGameBtn.addEventListener('click', buildMemoryGame);
+        restartCatcherBtn.addEventListener('click', openCatcherGame);
+        closeBouquetBtn.addEventListener('click', closeBouquetModal);
+<!-- ... existing code ... -->
